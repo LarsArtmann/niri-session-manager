@@ -84,7 +84,7 @@ pub struct SkipAppsConfig {
     pub apps: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AppConfig {
     #[serde(default = "legacy_config_version")]
     pub version: u32,
@@ -96,6 +96,20 @@ pub struct AppConfig {
     pub skip_apps: SkipAppsConfig,
     #[serde(default)]
     pub terminal_state: TerminalStateConfig,
+}
+
+/// The in-code defaults, tagged as the current config version: this is what
+/// an unloadable file falls back to, and it must not trip the stale-file hint.
+impl Default for AppConfig {
+    fn default() -> Self {
+        Self {
+            version: APP_CONFIG_VERSION,
+            app_mappings: HashMap::new(),
+            single_instance: SingleInstanceAppsConfig::default(),
+            skip_apps: SkipAppsConfig::default(),
+            terminal_state: TerminalStateConfig::default(),
+        }
+    }
 }
 pub const DEFAULT_APP_CONFIG_TOML: &str = r#"# Niri Session Manager Configuration
 

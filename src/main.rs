@@ -343,6 +343,9 @@ async fn main() {
             AppConfig::default()
         }
     };
+    if let Some(hint) = config_version_hint(app_config.version) {
+        warn!("{hint}");
+    }
 
     let result = run_service_loop(
         &session_file_path,
