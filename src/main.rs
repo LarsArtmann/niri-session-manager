@@ -91,9 +91,11 @@ pub fn session_staleness_warning(
     ))
 }
 
-/// The health check's `session file:` summary line: window count, how many
-/// windows carry captured layout, and the file's age. A pure function of what
-/// the check observed, so tests can pin the reported fields.
+/// The health check's `session file:` summary line.
+///
+/// Window count, how many windows carry captured layout, and the file's age.
+/// A pure function of what the check observed, so tests can pin the reported
+/// fields.
 #[must_use]
 pub fn session_file_summary(windows: &[SavedWindow], age: Option<Duration>) -> String {
     let with_layout = windows.iter().filter(|w| w.layout.is_some()).count();
