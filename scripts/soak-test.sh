@@ -281,9 +281,11 @@ phase_c() {
 		echo "SKIP: carrier terminal '${CARRIER_CMD[0]}' is not installed"
 		return 0
 	fi
-	$NMSG msg -j windows 2>/dev/null | python3 -c "import json,sys; [print(w[\"id\"]) for w in json.load(sys.stdin) if w[\"app_id\"] == \"$CARRIER_APP\"]" | while read -r kid; do
-		$NMSG msg action close-window --id "$kid" 2>/dev/null || true
-	done
+	close_carrier_windows
+	# Close the carriers this run leaves behind when it ends, however it ends
+	# (assertion, Ctrl-C, error exit) — not only at the start of the next run.
+	# Armed only here, where the run already touched carrier windows.
+	trap close_carrier_windows EXIT
 
 	# Self-sufficient proof: take a FRESH capture containing a freshly spawned
 	# carrier, so the restore deficit reflects the desktop as it is right now
