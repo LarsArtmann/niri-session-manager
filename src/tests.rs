@@ -2006,9 +2006,15 @@ fn dry_run_conflicts_with_one_shot_modes_but_not_with_persistent_modes() {
         );
     }
     assert_eq!(
-        Config::try_parse_from(["niri-session-manager", "--export", "a", "--import", "b"])
-            .expect_err("--export and --import are mutually exclusive")
-            .kind(),
+        Config::try_parse_from([
+            "niri-session-manager",
+            "--export-to",
+            "a",
+            "--import-from",
+            "b"
+        ])
+        .expect_err("--export and --import are mutually exclusive")
+        .kind(),
         ErrorKind::ArgumentConflict
     );
     for flag in MODE_FLAGS {

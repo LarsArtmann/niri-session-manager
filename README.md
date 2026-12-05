@@ -68,8 +68,8 @@ niri-session-manager [OPTIONS]
 --save-once                   Save the current session once, then exit (used by the suspend hook)
 --health-check                Report niri reachability, boot-gate state, and session-file status, then exit
 --protocol-probe              Probe the live IPC protocol: version round-trip plus an event-stream burst-head drift report, then exit
---export <DIR>                Copy session.json plus all backups into DIR, then exit
---import <DIR>                Validate and import session.json (+ backups) from DIR, backing up the current session first
+--export-to <DIR>             Copy session.json plus all backups into DIR, then exit
+--import-from <DIR>           Validate and import session.json (+ backups) from DIR, backing up the current session first
 ```
 
 ### NixOS Module Options
