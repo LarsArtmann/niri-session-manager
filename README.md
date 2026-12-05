@@ -119,6 +119,12 @@ max_walk_depth = 20
 
 If no configuration file exists, one will be created with example mappings.
 
+The `version` key records which revision of the shipped defaults your file was
+written against. The manager never rewrites your file, so when the shipped defaults
+change in a way older files miss, startup logs one warning naming exactly what to
+add (for example the capitalized `"Alacritty"` app id mapping). Add the line, bump
+`version` to the warned value, and the warning goes away.
+
 ### Terminal State Recovery
 
 When enabled, the session manager walks the process tree of terminal windows via `/proc` to find foreground child processes (skipping shells like `fish`, `bash`, `zsh`). On restore, it re-launches the terminal with the original command and working directory.
@@ -186,8 +192,8 @@ The session format is versioned (currently v5; the version is descriptive, not e
 
 ```bash
 cargo build                      # build
-cargo test                       # run test suite (unit + fake-IPC integration tests)
-cargo clippy --all-features --all-targets  # lint everything, including tests (CI runs the testless form)
+cargo test --locked              # run test suite (unit + fake-IPC integration tests)
+cargo clippy --locked --all-features --all-targets  # lint everything, including tests (same form as CI)
 cargo fmt --all -- --check       # format check
 nix build .#niri-session-manager # nix build
 nix flake check                  # nix checks (includes treefmt)

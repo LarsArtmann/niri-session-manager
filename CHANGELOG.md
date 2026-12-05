@@ -7,7 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Stable-Rust CI leg**: a second `stable` job in the Checks workflow builds, formats, lints (tests included), and tests on stable Rust — the toolchain the Nix package ships on. Previously CI ran nightly only, so a nightly-only construct could break NixOS stable with CI green (the `let`-chain class from 0.3.0).
+- **Config schema version hint**: the shipped config template now carries a `version` key (`APP_CONFIG_VERSION` in `src/config.rs`). A config.toml older than the template logs one startup warning naming the defaults to add by hand — first use: the capitalized `"Alacritty"` mapping that existing files missed in 0.6.2. A freshly created config is the parsed template, no longer a separate in-code default.
+- **Actionlint CI step** for the GitHub Actions workflows.
+- **Workflow concurrency group**: a newer push to the same branch or tag cancels the superseded Checks run.
+- **Regression tests (suite now 146 + 1 ignored benchmark)**: clap rejects every pair of mode flags in either order (and `--dry-run` with the one-shot modes); the reconnect backoff resets only after a stream lived the full healthy threshold; the shipped template parses, matches `AppConfig` defaults, and round-trips; the `--health-check` session-file line reports window count, layout coverage, and age (`session_file_summary` in `src/main.rs`); a config file without `version` loads as legacy.
+- **Soak-script end-of-run cleanup**: phase C installs an `EXIT` trap that closes the carrier windows it leaves behind, however the run ends (assertion failure, Ctrl-C) — previously leftovers were closed only at the start of the next run.
+
+### Changed
+
+- **CI cargo steps run `--locked`** (build, test, clippy), so Cargo.lock drift fails CI instead of being resolved silently on the runner.
+- **CI clippy runs `--all-features --all-targets`**, the same form as the local gate; the test modules are now linted in CI too.
+- `--export`/`--import` were renamed `--export-to`/`--import-from` in 0.6.0 without a changelog entry; README, FEATURES, and AGENTS now name the real flags.
+
 ### Fixed
+
+- **CI was red on every push since 2026-11-06 with zero relevant repo changes**: the Checks workflow still installed PipeWire from a third-party PPA inherited from the upstream fork, and `ubuntu-latest` moving to 26.04 made that PPA 404. The crate has no PipeWire dependency; the step is removed.
 
 - **The drift-guard canary reported green while its resolver had failed**: the first `workflow_dispatch` run failed its resolver step yet the job passed, because job-level `continue-on-error` masked the breakage. `continue-on-error` is now scoped to the test step only (drift findings stay a non-blocking signal; infrastructure failures go red), the resolver ANSI-strips `cargo search` output, and it falls back to the sparse registry index via curl+jq when `cargo search` returns empty on GitHub runners (`348d5a8`; first weekly scheduled run after the fix went green 2026-09-21, run `35559642666`).
 
@@ -191,3 +208,13 @@ behavior fixes. No code changes on top of `0.4.0`.
 ---
 
 *Version history reconstructed 2026-09-03 from git history and archived status reports; earlier history was committed via an unlabeled auto-commit daemon, so per-change hashes start at `9f6d8d6`.*
+
+---
+
+[Unreleased]: https://github.com/LarsArtmann/niri-session-manager/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/LarsArtmann/niri-session-manager/compare/v0.6.0...v0.6.2
+[0.6.0]: https://github.com/LarsArtmann/niri-session-manager/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/LarsArtmann/niri-session-manager/compare/v0.4.1...v0.5.0
+[0.4.1]: https://github.com/LarsArtmann/niri-session-manager/compare/v0.4.0...v0.4.1
+
+_Versions without a link have no git tag in this repository: `v0.6.1` was folded into the `0.6.2` range above, and 0.4.0, 0.3.0, and 0.2.0 predate the tag history._

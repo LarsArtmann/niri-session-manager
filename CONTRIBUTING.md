@@ -11,8 +11,8 @@ come from the flake — no global installs.
 
 ```bash
 direnv allow          # or: nix develop
-cargo test            # full suite (unit + fake-IPC integration tests)
-cargo clippy --all-features   # pedantic+nursery denies are enforced; keep it green
+cargo test --locked   # full suite (unit + fake-IPC integration tests)
+cargo clippy --locked --all-features --all-targets   # pedantic+nursery denies are enforced, tests included; keep it green
 cargo fmt --all -- --check
 nix build             # package builds
 nix flake check       # flake + module + formatting
@@ -53,7 +53,7 @@ nix flake check       # flake + module + formatting
 
 1. Update `CHANGELOG.md` (Keep a Changelog style; reference fix commits).
 2. Bump `Cargo.toml` version.
-3. `cargo test && cargo clippy --all-features && cargo fmt --all -- --check && nix build && nix flake check`
+3. `cargo test --locked && cargo clippy --locked --all-features --all-targets && cargo fmt --all -- --check && nix build && nix flake check`
 4. Tag `vX.Y.Z` (annotated) and push `main` + the tag.
 
 ## Commit style
