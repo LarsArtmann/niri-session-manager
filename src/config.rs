@@ -46,7 +46,7 @@ pub fn default_helper_names() -> Vec<String> {
 pub const fn default_max_walk_depth() -> u32 {
     20
 }
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TerminalStateConfig {
     #[serde(default = "default_enabled")]
     pub enabled: bool,
@@ -72,20 +72,22 @@ impl Default for TerminalStateConfig {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct SingleInstanceAppsConfig {
     #[serde(default)]
     pub apps: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct SkipAppsConfig {
     #[serde(default)]
     pub apps: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct AppConfig {
+    #[serde(default)]
+    pub version: u32,
     #[serde(default)]
     pub app_mappings: HashMap<String, Vec<String>>,
     #[serde(default, rename = "single_instance_apps")]
@@ -96,6 +98,10 @@ pub struct AppConfig {
     pub terminal_state: TerminalStateConfig,
 }
 pub const DEFAULT_APP_CONFIG_TOML: &str = r#"# Niri Session Manager Configuration
+
+# Config schema version. The shipped template's version is shown in a startup
+# warning when this file predates it; the manager never rewrites this file.
+version = 2
 
 # Apps that should only have one instance
 [single_instance_apps] 
@@ -131,6 +137,54 @@ shell_names = ["fish", "bash", "zsh", "sh", "dash", "-fish", "-bash", "-zsh", "-
 helper_names = ["kitten"]
 max_walk_depth = 20
 "#;
+/// Schema version of [`DEFAULT_APP_CONFIG_TOML`]. Bump it (and add a line to
+/// [`CONFIG_VERSION_NOTES`]) whenever the shipped defaults change in a way
+/// existing config.toml files do not pick up on their own: the file is the
+/// user's and is never rewritten.
+pub const APP_CONFIG_VERSION: u32 = 2;
+
+/// What each config version changed in the shipped defaults, shown as a
+/// startup hint to users whose config.toml predates the change.
+pub const CONFIG_VERSION_NOTES: &[(u32, &str)] = &[(
+    2,
+    "\`terminal_state.terminal_app_ids\` and \`app_mappings\` gained the capitalized \
+         \`\"Alacritty\"\` app_id niri reports; without it, alacritty windows were never \
+     restored",
+)];
+
+/// Config version assumed for a file that carries no \`version\` key: every
+/// file written before the key existed predates version 2.
+pub const LEGACY_CONFIG_VERSION: u32 = 1;
+
+/// The startup hint for a config.toml older than the shipped template, or
+/// `None` when the file is current (or newer than this build, which knows
+/// nothing about it).
+#[must_use]
+pub fn config_version_hint(file_version: u32) -> Option<String> {
+    let newer: Vec<String> = CONFIG_VERSION_NOTES
+        .iter()
+        .filter(|(version, _)| *version > file_version)
+        .map(|(version, note)| format!("  v{version}: {note}"))
+        .collect();
+    if newer.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "config.toml is at config version {file_version} (shipped template: {APP_CONFIG_VERSION}) \
+         and predates shipped defaults added since; add the ones that apply to your file:\n{}",
+        newer.join("\n")
+    ))
+}
+
+/// Parses the shipped template. Failing here is a programming error (the
+/// template must always deserialize), so callers may propagate it directly.
+pub fn app_config_from_template() -> Result<AppConfig> {
+    let config: AppConfig = toml::from_str(DEFAULT_APP_CONFIG_TOML)
+        .context("The built-in config template does not match AppConfig")?;
+    validate_app_config(&config)?;
+    Ok(config)
+}
+
 pub fn default_app_config_path() -> Result<PathBuf> {
     let mut config_path = dirs::config_dir().context("Failed to locate config directory")?;
     config_path.push("niri-session-manager");
@@ -164,7 +218,7 @@ pub fn load_app_config(explicit_path: Option<&Path>) -> Result<AppConfig> {
             }
             fs::write(&p, DEFAULT_APP_CONFIG_TOML)
                 .with_context(|| format!("Failed to write default config to {}", p.display()))?;
-            return Ok(AppConfig::default());
+            return app_config_from_template();
         }
         p
     };
