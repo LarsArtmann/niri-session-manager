@@ -18,7 +18,8 @@ use crate::restore::*;
 use crate::save::*;
 use crate::session::*;
 use crate::terminal::*;
-use crate::{session_staleness_warning, SESSION_STALENESS_INTERVALS};
+use crate::{session_file_summary, session_staleness_warning, SESSION_STALENESS_INTERVALS};
+use clap::{error::ErrorKind, Parser};
 use niri_ipc::WorkspaceReferenceArg;
 use std::collections::HashMap;
 use std::fs;
@@ -1924,5 +1925,199 @@ fn niri_ipc_dependency_stays_exactly_pinned() {
     assert!(
         line.contains("= \""),
         "niri-ipc must stay exactly pinned (found: {line})"
+    );
+}
+
+// --- CI-hardening regression tests: CLI conflicts, backoff reset, template sync ---
+
+#[test]
+fn reconnect_backoff_resets_after_a_healthy_stream() {
+    let ramped = next_reconnect_delay(next_reconnect_delay(RECONNECT_DELAY_INITIAL));
+    assert_eq!(ramped, Duration::from_secs(4));
+    assert_eq!(
+        reconnect_delay_after(RECONNECT_HEALTHY_STREAM, ramped),
+        RECONNECT_DELAY_INITIAL,
+        "a stream that stayed up for the healthy threshold resets the backoff"
+    );
+    assert_eq!(
+        reconnect_delay_after(RECONNECT_HEALTHY_STREAM + Duration::from_secs(60), ramped),
+        RECONNECT_DELAY_INITIAL
+    );
+    assert_eq!(
+        reconnect_delay_after(RECONNECT_HEALTHY_STREAM - Duration::from_millis(1), ramped),
+        next_reconnect_delay(ramped),
+        "a death even 1ms before the threshold still ramps the backoff"
+    );
+    assert_eq!(
+        reconnect_delay_after(Duration::ZERO, RECONNECT_DELAY_MAX),
+        RECONNECT_DELAY_MAX,
+        "an instant death keeps the cap"
+    );
+}
+
+/// Every one-shot mode flag, in declaration order.
+const MODE_FLAGS: [&str; 5] = [
+    "--restore",
+    "--save-only",
+    "--save-once",
+    "--health-check",
+    "--protocol-probe",
+];
+
+#[test]
+fn mode_flags_conflict_with_each_other_at_the_clap_level() {
+    for (i, first) in MODE_FLAGS.iter().enumerate() {
+        for second in MODE_FLAGS.iter().skip(i + 1) {
+            let err = Config::try_parse_from(["niri-session-manager", first, second])
+                .expect_err("two mode flags must be rejected before the program runs");
+            assert_eq!(
+                err.kind(),
+                ErrorKind::ArgumentConflict,
+                "{first} + {second}"
+            );
+            let err = Config::try_parse_from(["niri-session-manager", second, first])
+                .expect_err("the conflict must not depend on flag order");
+            assert_eq!(
+                err.kind(),
+                ErrorKind::ArgumentConflict,
+                "{second} + {first}"
+            );
+        }
+    }
+}
+
+#[test]
+fn dry_run_conflicts_with_one_shot_modes_but_not_with_persistent_modes() {
+    for flag in ["--save-once", "--health-check", "--protocol-probe"] {
+        let err = Config::try_parse_from(["niri-session-manager", "--dry-run", flag])
+            .expect_err("--dry-run must be rejected alongside {flag}");
+        assert_eq!(
+            err.kind(),
+            ErrorKind::ArgumentConflict,
+            "--dry-run + {flag}"
+        );
+    }
+    for flag in ["--restore", "--save-only"] {
+        let config = Config::try_parse_from(["niri-session-manager", "--dry-run", flag])
+            .expect("--dry-run must combine with {flag}");
+        assert!(
+            config.dry_run,
+            "{flag} + --dry-run must keep the dry-run switch"
+        );
+    }
+    assert_eq!(
+        Config::try_parse_from(["niri-session-manager", "--export", "a", "--import", "b"])
+            .expect_err("--export and --import are mutually exclusive")
+            .kind(),
+        ErrorKind::ArgumentConflict
+    );
+    for flag in MODE_FLAGS {
+        assert!(
+            Config::try_parse_from(["niri-session-manager", flag]).is_ok(),
+            "{flag} alone must parse"
+        );
+    }
+}
+
+#[test]
+fn default_template_parses_and_stays_in_sync_with_app_config() {
+    let from_template = app_config_from_template().expect("the shipped template must load");
+    assert_eq!(
+        from_template.version, APP_CONFIG_VERSION,
+        "the template's `version` must equal APP_CONFIG_VERSION"
+    );
+    assert_eq!(
+        from_template.terminal_state,
+        TerminalStateConfig::default(),
+        "the template's [terminal_state] must equal the in-code defaults, or a freshly \
+         created config silently diverges from AppConfig::default()"
+    );
+    assert!(
+        from_template.skip_apps.apps.is_empty(),
+        "nothing is skipped by default"
+    );
+    for (app_id, command) in &from_template.app_mappings {
+        assert!(
+            !command.is_empty(),
+            "the {app_id} mapping must name a launch command"
+        );
+    }
+    // Round trip: the loaded template re-serializes to a config that loads
+    // back identical, so `version` and every section survive a save.
+    let reserialized = toml::to_string(&from_template).unwrap();
+    let reloaded: AppConfig = toml::from_str(&reserialized).unwrap();
+    assert_eq!(reloaded, from_template);
+    // The mapping the 2026-09-16 alacritty bug paid for stays in the template.
+    assert_eq!(
+        from_template
+            .app_mappings
+            .get("Alacritty")
+            .map(StringVec::as_slice),
+        Some(&["alacritty".to_string()][..])
+    );
+}
+
+type StringVec = Vec<String>;
+
+#[test]
+fn config_version_hint_names_only_changes_newer_than_the_file() {
+    assert!(
+        config_version_hint(APP_CONFIG_VERSION).is_none(),
+        "a current config file must not warn"
+    );
+    assert!(
+        config_version_hint(APP_CONFIG_VERSION + 1).is_none(),
+        "a file from a newer build must not warn (this build cannot know its changes)"
+    );
+    let hint = config_version_hint(LEGACY_CONFIG_VERSION)
+        .expect("a file without a version key predates the Alacritty fix");
+    assert!(hint.contains("config version 1"), "{hint}");
+    assert!(hint.contains("Alacritty"), "{hint}");
+    for (version, note) in CONFIG_VERSION_NOTES {
+        assert!(
+            *version <= APP_CONFIG_VERSION,
+            "a note must not describe a version newer than the template"
+        );
+        assert!(
+            config_version_hint(version - 1).is_some_and(|hint| hint.contains(note)),
+            "the v{version} note must reach files older than it"
+        );
+    }
+}
+
+#[test]
+fn config_file_without_a_version_key_loads_as_legacy() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("config.toml");
+    fs::write(&path, "[terminal_state]\nenabled = true\n").unwrap();
+    let config = load_app_config(Some(&path)).unwrap();
+    assert_eq!(config.version, LEGACY_CONFIG_VERSION);
+    assert!(config.terminal_state.enabled);
+}
+
+#[test]
+fn session_file_summary_reports_count_layout_coverage_and_age() {
+    let json = r#"{"version": 5, "windows": [
+        {"id": 1, "app_id": "firefox", "is_focused": false,
+         "layout": {"tile_width": 960.0, "tile_height": 1080.0}},
+        {"id": 2, "app_id": "kitty", "is_focused": true},
+        {"id": 3, "app_id": "chromium", "is_focused": false,
+         "layout": {"tile_width": 480.5, "tile_height": 500.0}}
+    ]}"#;
+    let windows: Vec<SavedWindow> = serde_json::from_str::<SessionData>(json)
+        .unwrap()
+        .into_windows();
+    assert_eq!(
+        session_file_summary(&windows, Some(Duration::from_secs(12 * 60 + 5))),
+        "3 window(s), 2 with captured layout, last written 12m5s ago"
+    );
+    assert_eq!(
+        session_file_summary(&windows, None),
+        "3 window(s), 2 with captured layout, last written unknown age",
+        "an unreadable mtime must not masquerade as age 0"
+    );
+    assert_eq!(
+        session_file_summary(&[], Some(Duration::ZERO)),
+        "0 window(s), 0 with captured layout, last written 0m0s ago"
     );
 }

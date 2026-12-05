@@ -27,9 +27,7 @@ use tokio::{
 };
 use tracing::{info, warn};
 
-use crate::config::{
-    config_version_hint, load_app_config, AppConfig, Config, RunMode,
-};
+use crate::config::{config_version_hint, load_app_config, AppConfig, Config, RunMode};
 use crate::ipc::{niri_send, open_niri_socket, request_reply};
 use crate::restore::{
     get_boot_id, get_restore_marker_path, run_boot_restore, should_restore_on_boot,
@@ -99,13 +97,16 @@ pub fn session_staleness_warning(
 #[must_use]
 pub fn session_file_summary(windows: &[SavedWindow], age: Option<Duration>) -> String {
     let with_layout = windows.iter().filter(|w| w.layout.is_some()).count();
-    let age = age.map_or_else(|| "unknown age".to_string(), |d| {
-        format!(
-            "{}m{}s ago",
-            d.as_secs().div_euclid(60),
-            d.as_secs().rem_euclid(60)
-        )
-    });
+    let age = age.map_or_else(
+        || "unknown age".to_string(),
+        |d| {
+            format!(
+                "{}m{}s ago",
+                d.as_secs().div_euclid(60),
+                d.as_secs().rem_euclid(60)
+            )
+        },
+    );
     format!(
         "{} window(s), {with_layout} with captured layout, last written {age}",
         windows.len()
@@ -136,10 +137,7 @@ async fn run_health_check(session_file: &Path, config: &Config) -> Result<()> {
             .and_then(|m| m.modified())
             .ok()
             .and_then(|m| m.elapsed().ok());
-        info!(
-            "session file: {}",
-            session_file_summary(&windows, elapsed)
-        );
+        info!("session file: {}", session_file_summary(&windows, elapsed));
         if let Some(warning) = session_staleness_warning(elapsed, config.save_interval) {
             warn!("{warning}");
         }
