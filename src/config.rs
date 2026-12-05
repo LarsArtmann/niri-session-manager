@@ -86,7 +86,7 @@ pub struct SkipAppsConfig {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct AppConfig {
-    #[serde(default)]
+    #[serde(default = "legacy_config_version")]
     pub version: u32,
     #[serde(default)]
     pub app_mappings: HashMap<String, Vec<String>>,
@@ -147,14 +147,18 @@ pub const APP_CONFIG_VERSION: u32 = 2;
 /// startup hint to users whose config.toml predates the change.
 pub const CONFIG_VERSION_NOTES: &[(u32, &str)] = &[(
     2,
-    "\`terminal_state.terminal_app_ids\` and \`app_mappings\` gained the capitalized \
-         \`\"Alacritty\"\` app_id niri reports; without it, alacritty windows were never \
+    "terminal_state.terminal_app_ids and app_mappings gained the capitalized \
+         \"Alacritty\" app_id niri reports; without it, alacritty windows were never \
      restored",
 )];
 
-/// Config version assumed for a file that carries no \`version\` key: every
+/// Config version assumed for a file that carries no `version` key: every
 /// file written before the key existed predates version 2.
 pub const LEGACY_CONFIG_VERSION: u32 = 1;
+
+pub const fn legacy_config_version() -> u32 {
+    LEGACY_CONFIG_VERSION
+}
 
 /// The startup hint for a config.toml older than the shipped template, or
 /// `None` when the file is current (or newer than this build, which knows

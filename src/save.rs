@@ -86,6 +86,18 @@ pub fn next_reconnect_delay(current: Duration) -> Duration {
     current.saturating_mul(2).min(RECONNECT_DELAY_MAX)
 }
 
+/// The reconnect delay to use after a stream that lived for `lifetime` died.
+/// A stream that reached [`RECONNECT_HEALTHY_STREAM`] was healthy, so the
+/// backoff starts over; a quicker death counts as niri flapping and ramps it.
+#[must_use]
+pub fn reconnect_delay_after(lifetime: Duration, current: Duration) -> Duration {
+    if lifetime >= RECONNECT_HEALTHY_STREAM {
+        RECONNECT_DELAY_INITIAL
+    } else {
+        next_reconnect_delay(current)
+    }
+}
+
 /// Resolves once a graceful shutdown has been requested (immediately if it
 /// already was). A dropped sender also counts as a shutdown request.
 pub async fn shutdown_requested(shutdown: &mut watch::Receiver<bool>) {
@@ -221,12 +233,13 @@ pub async fn run_reactive_save_session(
         }
         info!("Niri event stream ended; reconnecting");
         total_deaths = total_deaths.saturating_add(1);
-        if stream_started.elapsed() >= RECONNECT_HEALTHY_STREAM {
-            reconnect_delay = RECONNECT_DELAY_INITIAL;
+        let stream_lifetime = stream_started.elapsed();
+        if stream_lifetime >= RECONNECT_HEALTHY_STREAM {
+            reconnect_delay = reconnect_delay_after(stream_lifetime, reconnect_delay);
             rapid_deaths = 0;
         } else {
             rapid_deaths = rapid_deaths.saturating_add(1);
-            reconnect_delay = next_reconnect_delay(reconnect_delay);
+            reconnect_delay = reconnect_delay_after(stream_lifetime, reconnect_delay);
         }
         if let Some(summary) = flapping_summary(
             &mut deaths_since_summary,

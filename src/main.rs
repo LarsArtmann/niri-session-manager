@@ -27,7 +27,9 @@ use tokio::{
 };
 use tracing::{info, warn};
 
-use crate::config::{load_app_config, AppConfig, Config, RunMode};
+use crate::config::{
+    config_version_hint, load_app_config, AppConfig, Config, RunMode,
+};
 use crate::ipc::{niri_send, open_niri_socket, request_reply};
 use crate::restore::{
     get_boot_id, get_restore_marker_path, run_boot_restore, should_restore_on_boot,
@@ -35,6 +37,7 @@ use crate::restore::{
 use crate::save::{reactive_save_session, shutdown_with_final_save};
 use crate::session::{
     get_session_file_path, load_session_windows, run_export, run_import, save_session_with_backup,
+    SavedWindow,
 };
 
 async fn handle_shutdown_signals() -> Result<()> {
@@ -90,6 +93,25 @@ pub fn session_staleness_warning(
     ))
 }
 
+/// The health check's `session file:` summary line: window count, how many
+/// windows carry captured layout, and the file's age. A pure function of what
+/// the check observed, so tests can pin the reported fields.
+#[must_use]
+pub fn session_file_summary(windows: &[SavedWindow], age: Option<Duration>) -> String {
+    let with_layout = windows.iter().filter(|w| w.layout.is_some()).count();
+    let age = age.map_or_else(|| "unknown age".to_string(), |d| {
+        format!(
+            "{}m{}s ago",
+            d.as_secs().div_euclid(60),
+            d.as_secs().rem_euclid(60)
+        )
+    });
+    format!(
+        "{} window(s), {with_layout} with captured layout, last written {age}",
+        windows.len()
+    )
+}
+
 /// Reports service health to the log: niri reachability (+ version),
 /// boot-gate state, and the session file's contents and age. Fails when niri
 /// is unreachable — everything else is informational.
@@ -114,20 +136,9 @@ async fn run_health_check(session_file: &Path, config: &Config) -> Result<()> {
             .and_then(|m| m.modified())
             .ok()
             .and_then(|m| m.elapsed().ok());
-        let age = elapsed.map_or_else(
-            || "unknown age".to_string(),
-            |d| {
-                format!(
-                    "{}m{}s ago",
-                    d.as_secs().div_euclid(60),
-                    d.as_secs().rem_euclid(60)
-                )
-            },
-        );
-        let with_layout = windows.iter().filter(|w| w.layout.is_some()).count();
         info!(
-            "session file: {} window(s), {with_layout} with captured layout, last written {age}",
-            windows.len()
+            "session file: {}",
+            session_file_summary(&windows, elapsed)
         );
         if let Some(warning) = session_staleness_warning(elapsed, config.save_interval) {
             warn!("{warning}");
