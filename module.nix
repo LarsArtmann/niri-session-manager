@@ -14,6 +14,11 @@ let
     ;
   cfg = config.services.niri-session-manager;
 
+  # The module mirrors the six numeric CLI tunables. `--dry-run` is deliberately
+  # CLI-only: a preview that spawns nothing and writes nothing has no place in a
+  # service definition, and the mode flags (--restore, --save-once, ...) are
+  # one-shot commands, not daemon settings. A new CLI tunable must be added
+  # here and in the README together.
   cliArgs = lib.concatStringsSep " " (
     lib.optional (cfg.saveInterval != null) "--save-interval ${toString cfg.saveInterval}"
     ++ lib.optional (cfg.maxBackupCount != null) "--max-backup-count ${toString cfg.maxBackupCount}"

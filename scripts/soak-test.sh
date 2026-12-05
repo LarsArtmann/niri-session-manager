@@ -105,6 +105,11 @@ focus() { $NMSG msg action focus-window --id "$1"; }
 nwindows() { $NMSG msg -j windows 2>/dev/null | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))'; }
 nwindows_of_app() { $NMSG msg -j windows 2>/dev/null | python3 -c "import json,sys; print(sum(1 for w in json.load(sys.stdin) if w['app_id'] == '$1'))"; }
 saves_so_far() { grep -c "Session saved to" "$LOG" 2>/dev/null || true; }
+close_carrier_windows() {
+	$NMSG msg -j windows 2>/dev/null | python3 -c "import json,sys; [print(w[\"id\"]) for w in json.load(sys.stdin) if w[\"app_id\"] == \"$CARRIER_APP\"]" | while read -r kid; do
+		$NMSG msg action close-window --id "$kid" 2>/dev/null || true
+	done
+}
 
 phase_a() {
 	echo "=== Phase A: reactive saves against live niri ==="
