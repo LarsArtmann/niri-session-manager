@@ -12,7 +12,7 @@
 )]
 
 use crate::config::*;
-use crate::fake_niri::niri_workspace;
+use crate::fake_niri::{niri_workspace, ConfigHomeEnv};
 use crate::ipc::request_reply;
 use crate::restore::*;
 use crate::save::*;
@@ -2116,6 +2116,42 @@ fn config_file_without_a_version_key_loads_as_legacy() {
     let config = load_app_config(Some(&path)).unwrap();
     assert_eq!(config.version, LEGACY_CONFIG_VERSION);
     assert!(config.terminal_state.enabled);
+}
+
+#[test]
+fn missing_default_config_is_created_from_the_template_and_used() {
+    let tmp = tempfile::tempdir().unwrap();
+    let _env = ConfigHomeEnv::at(tmp.path());
+    let _socket_env = crate::fake_niri::SocketEnv::without_socket();
+
+    let created_path = default_app_config_path().unwrap();
+    assert!(
+        !created_path.exists(),
+        "precondition: no config file in the fresh config home"
+    );
+
+    let first = load_app_config(None).unwrap();
+    assert_eq!(
+        fs::read_to_string(&created_path).unwrap(),
+        DEFAULT_APP_CONFIG_TOML,
+        "the default path writes the shipped template verbatim"
+    );
+    assert_eq!(
+        first.version, APP_CONFIG_VERSION,
+        "a freshly created config is the current template, not a legacy file"
+    );
+    assert_eq!(
+        first.terminal_app_ids, app_config_from_template().unwrap().terminal_app_ids,
+        "the loaded config is the parsed template"
+    );
+
+    fs::write(&created_path, "[terminal_state]\nenabled = false\n").unwrap();
+    let second = load_app_config(None).unwrap();
+    assert!(
+        !second.terminal_state.enabled,
+        "an existing file is read as-is and never rewritten"
+    );
+    assert_eq!(second.version, LEGACY_CONFIG_VERSION);
 }
 
 #[test]
