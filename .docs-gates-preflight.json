@@ -1,0 +1,13 @@
+{
+  "recorded": "2026-12-06T22:34:19Z",
+  "lines": [
+    "| Push `main` and watch the Checks run (both jobs) go green on GitHub; record the run ID here and in CHANGELOG. The PPA removal, the stable leg, and the clippy repair are local-only until observed | 🔵 `BLOCKED` | High | S | needs owner push approval; `main` is 22 commits ahead of `origin/main`; last run `47606542942` failed on clippy |",
+    "| Release `0.6.3`: fold `[Unreleased]`, bump `Cargo.toml` + `Cargo.lock`, tag, push, verify the tag's CI | 🔵 `BLOCKED` | High | S | after the push; CONTRIBUTING \"Releases\" |",
+    "| Update the deployed config so the new startup warning is silent: add `version = 2` and `\"Alacritty\"` to `terminal_app_ids` (repo: SystemNix; the file is a home-manager symlink into the nix store) | 🔵 `BLOCKED` | Medium | S | `~/.config/niri-session-manager/config.toml` lacks both (checked 2026-12-06); owned by the SystemNix config repo, not here |",
+    "| Run a real `scripts/soak-test.sh all` once CI is green, to confirm the exit trap on the live desktop | 🔴 `TODO` | Medium | S | disrupts the desktop 4-6 min; the trap was only exercised against a fake `niri` (2026-12-06 report) |",
+    "| Apply captured layout geometry on restore (session v5 captures it, restore ignores it) | 🔴 `TODO` | Medium | L | `src/restore.rs` has no `layout` use; needs design plus a real-hardware soak |",
+    "| File the PipeWire PPA removal upstream to `MTeaHead/niri-session-manager` | 🔴 `TODO` | Low | S | the install command 404s on `ubuntu-26.04`; verify-before-filing, then github-voice |",
+    "| Wezterm real-binary carrier soak | 🔵 `BLOCKED` | Low | S | wezterm is not installed on the daily driver; ROADMAP Q3 decides whether it must be |",
+    "| Re-triage the accepted vulnix build-time advisories (quarterly; first due 2026-12-15): re-run the scan with a raised timeout and confirm the runtime closure is still clean | 🔵 `BLOCKED` | Low | S | not due yet; cadence and procedure in AGENTS.md Known Issues (set 2026-12-06) |"
+  ]
+}
