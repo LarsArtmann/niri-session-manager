@@ -386,7 +386,9 @@ pub fn create_backup(file_path: &Path) -> Result<()> {
             );
             return Ok(());
         }
-        let now = OffsetDateTime::now_utc().replace_nanosecond(0).unwrap_or_default();
+        let now = OffsetDateTime::now_utc()
+            .replace_nanosecond(0)
+            .unwrap_or_default();
         let timestamp = now
             .format(&Rfc3339)
             .unwrap_or_else(|_| now.unix_timestamp().to_string());
