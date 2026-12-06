@@ -187,7 +187,7 @@ The systemd user service is automatically configured to:
 ## Storage
 
 - **Session file**: `$XDG_DATA_HOME/niri-session-manager/session.json`
-- **Backups**: `$XDG_DATA_HOME/niri-session-manager/session-{timestamp}.bak`
+- **Backups**: `$XDG_DATA_HOME/niri-session-manager/session-<UTC timestamp>.bak` (e.g. `session-2026-12-06T09:05:22Z.bak`)
 - **Configuration**: `$XDG_CONFIG_HOME/niri-session-manager/config.toml`
 
 The session format is versioned (currently v5; the version is descriptive, not enforced). Each window additionally carries its on-screen geometry (`layout`: scrolling-layout slot + tile size) since v5. Legacy formats are auto-detected and load unchanged, migrating on the next save. See `docs/example-session.json`.
