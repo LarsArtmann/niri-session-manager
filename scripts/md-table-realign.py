@@ -91,10 +91,18 @@ def realign(text: str) -> str:
 
 
 def main() -> None:
+    if len(sys.argv) < 2:
+        print("Usage: python3 scripts/md-table-realign.py FILE [FILE ...]", file=sys.stderr)
+        sys.exit(2)
     for name in sys.argv[1:]:
         path = Path(name)
-        new = realign(path.read_text())
-        if new != path.read_text():
+        try:
+            old = path.read_text()
+        except OSError as error:
+            print(f"skipped {path}: {error.strerror or error}", file=sys.stderr)
+            continue
+        new = realign(old)
+        if new != old:
             path.write_text(new)
             print(f"realigned {path}")
         else:

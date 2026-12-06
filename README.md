@@ -94,6 +94,10 @@ services.niri-session-manager = {
 Configuration file location: `$XDG_CONFIG_HOME/niri-session-manager/config.toml`
 
 ```toml
+# Config schema version; the manager warns once at startup when your file
+# predates the shipped template and never rewrites it.
+version = 2
+
 # Apps that should only have one instance
 [single_instance_apps]
 apps = ["firefox", "zen"]

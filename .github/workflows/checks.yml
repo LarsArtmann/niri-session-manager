@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Update to rust nightly
         run: rustup update nightly && rustup default nightly
+      - name: Report toolchain (makes lint differences between legs diagnosable)
+        run: rustc --version --verbose && cargo clippy --version
       - name: Cache cargo builds
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build
@@ -94,6 +96,8 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal --component clippy,rustfmt
           rustup default stable
+      - name: Report toolchain (stable)
+        run: rustc --version --verbose && cargo clippy --version
       - name: Cache cargo builds
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
