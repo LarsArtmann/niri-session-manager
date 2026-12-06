@@ -2122,7 +2122,6 @@ fn config_file_without_a_version_key_loads_as_legacy() {
 fn missing_default_config_is_created_from_the_template_and_used() {
     let tmp = tempfile::tempdir().unwrap();
     let _env = ConfigHomeEnv::at(tmp.path());
-    let _socket_env = crate::fake_niri::FakeNiri::env_without_socket();
 
     let created_path = default_app_config_path().unwrap();
     assert!(
