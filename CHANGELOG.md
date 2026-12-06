@@ -15,16 +15,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Workflow concurrency group**: a newer push to the same branch or tag cancels the superseded Checks run.
 - **Regression tests (suite now 146 + 1 ignored benchmark)**: clap rejects every pair of mode flags in either order (and `--dry-run` with the one-shot modes); the reconnect backoff resets only after a stream lived the full healthy threshold; the shipped template parses, matches `AppConfig` defaults, and round-trips; the `--health-check` session-file line reports window count, layout coverage, and age (`session_file_summary` in `src/main.rs`); a config file without `version` loads as legacy.
 - **Soak-script end-of-run cleanup**: phase C installs an `EXIT` trap that closes the carrier windows it leaves behind, however the run ends (assertion failure, Ctrl-C) — previously leftovers were closed only at the start of the next run.
+- **CI logs the toolchain** (`rustc --version --verbose`, clippy version) in both jobs, so a lint that fires on one leg and not the other is diagnosable from the run.
+- **Regression test for default-config creation** (suite now 147 + 1 ignored benchmark): a missing config at the default path is written from the shipped template verbatim and loaded as the parsed template; an existing file is read as-is and never rewritten.
 
 ### Changed
 
 - **CI cargo steps run `--locked`** (build, test, clippy), so Cargo.lock drift fails CI instead of being resolved silently on the runner.
 - **CI clippy runs `--all-features --all-targets`**, the same form as the local gate; the test modules are now linted in CI too.
 - `--export`/`--import` were renamed `--export-to`/`--import-from` in 0.6.0 without a changelog entry; README, FEATURES, and AGENTS now name the real flags.
+- **Backup file names carry a UTC timestamp** (`session-2026-12-06T09:05:22Z.bak`). They used local time with an offset (`+01:00`); UTC keeps names sorting chronologically across time zones and DST. Latest-backup selection always sorted by file modification time, so restore behavior is unchanged, and older local-time backups remain valid and are still found.
+- **`chrono` replaced by `time`** (std + formatting + parsing only) for the backup timestamp. `chrono` was flagged unmaintained (RUSTSEC-2026-0543), which failed `cargo deny` in CI.
+- **CI's expected test count is derived, not hardcoded**: `scripts/expected-test-count.sh` counts test attributes in `src/` minus ignored ones. Removing a test still fails CI; adding one no longer needs a manual number bump.
+- **`deny.toml` license allowlist trimmed** to the licenses actually present in the dependency tree (six unused allowances removed).
 
 ### Fixed
 
 - **CI was red on every Checks run from 2026-11-06 through 2026-12-05 with zero relevant repo changes**: the Checks workflow still installed PipeWire from a third-party PPA inherited from the upstream fork, and `ubuntu-latest` moving to 26.04 made that PPA 404. The crate has no PipeWire dependency; the step is removed.
+
+- **CI then went red again on clippy**: Rust 1.100's clippy denies `map(_).unwrap_or_default()` under pedantic (`src/terminal.rs`), and flagged seven needless `.to_string()` allocations in test assertions. Both fixed; the local clippy (1.99) did not see the first one, which is why the toolchain is now logged in CI.
+- **BuildFlow's `ruff` step failed in a six-run loop** (EXE001): `scripts/md-table-realign.py` carried a shebang without being executable. The shebang is removed (the script is documented to run via `python3`), and it now prints a usage line instead of a traceback when called without arguments.
 
 - **The drift-guard canary reported green while its resolver had failed**: the first `workflow_dispatch` run failed its resolver step yet the job passed, because job-level `continue-on-error` masked the breakage. `continue-on-error` is now scoped to the test step only (drift findings stay a non-blocking signal; infrastructure failures go red), the resolver ANSI-strips `cargo search` output, and it falls back to the sparse registry index via curl+jq when `cargo search` returns empty on GitHub runners (`348d5a8`; first weekly scheduled run after the fix went green 2026-09-21, run `35559642666`).
 
