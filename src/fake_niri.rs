@@ -79,6 +79,36 @@ impl SocketEnv {
     }
 }
 
+/// Holds the env lock and points `$XDG_CONFIG_HOME` at a test directory for
+/// as long as the guard lives; the previous value is restored on drop.
+pub struct ConfigHomeEnv {
+    _guard: std::sync::MutexGuard<'static, ()>,
+    previous: Option<std::ffi::OsString>,
+}
+
+impl Drop for ConfigHomeEnv {
+    fn drop(&mut self) {
+        match &self.previous {
+            Some(value) => std::env::set_var("XDG_CONFIG_HOME", value),
+            None => std::env::remove_var("XDG_CONFIG_HOME"),
+        }
+    }
+}
+
+impl ConfigHomeEnv {
+    pub(crate) fn at(path: &Path) -> ConfigHomeEnv {
+        let guard = IPC_ENV_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let previous = std::env::var_os("XDG_CONFIG_HOME");
+        std::env::set_var("XDG_CONFIG_HOME", path);
+        ConfigHomeEnv {
+            _guard: guard,
+            previous,
+        }
+    }
+}
+
 /// Actions the fake server observed, in arrival order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RecordedAction {
