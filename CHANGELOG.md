@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- **CI was red on every push since 2026-11-06 with zero relevant repo changes**: the Checks workflow still installed PipeWire from a third-party PPA inherited from the upstream fork, and `ubuntu-latest` moving to 26.04 made that PPA 404. The crate has no PipeWire dependency; the step is removed.
+- **CI was red on every Checks run from 2026-11-06 through 2026-12-05 with zero relevant repo changes**: the Checks workflow still installed PipeWire from a third-party PPA inherited from the upstream fork, and `ubuntu-latest` moving to 26.04 made that PPA 404. The crate has no PipeWire dependency; the step is removed.
 
 - **The drift-guard canary reported green while its resolver had failed**: the first `workflow_dispatch` run failed its resolver step yet the job passed, because job-level `continue-on-error` masked the breakage. `continue-on-error` is now scoped to the test step only (drift findings stay a non-blocking signal; infrastructure failures go red), the resolver ANSI-strips `cargo search` output, and it falls back to the sparse registry index via curl+jq when `cargo search` returns empty on GitHub runners (`348d5a8`; first weekly scheduled run after the fix went green 2026-09-21, run `35559642666`).
 
