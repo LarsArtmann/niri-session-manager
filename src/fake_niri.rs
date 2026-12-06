@@ -52,7 +52,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-/// Serializes `$NIRI_SOCKET` manipulation across parallel tests.
+/// Serializes process-environment manipulation across parallel tests.
 static IPC_ENV_LOCK: Mutex<()> = Mutex::new(());
 
 /// Holds the env lock and points `$NIRI_SOCKET` at the fake server; removing
