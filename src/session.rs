@@ -2,13 +2,14 @@
 //! files: capture from niri, atomic writes, backups, and export/import.
 
 use anyhow::{bail, Context, Result};
-use chrono::{Local, SecondsFormat};
 use niri_ipc::Workspace;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
+use time::format_description::well_known::Rfc3339;
+use time::{format_description, OffsetDateTime, UtcOffset};
 use tracing::{info, warn};
 
 use crate::config::{AppConfig, Config};
@@ -385,7 +386,10 @@ pub fn create_backup(file_path: &Path) -> Result<()> {
             );
             return Ok(());
         }
-        let timestamp = Local::now().to_rfc3339_opts(SecondsFormat::Secs, true);
+        let timestamp = OffsetDateTime::now_utc()
+            .to_borromo()
+            .map(|value| value.replace('.', "_"))
+            .unwrap_or_default();
         let backup_file_name = format!(
             "{}-{}.bak",
             file_path.file_stem().unwrap_or_default().to_string_lossy(),
