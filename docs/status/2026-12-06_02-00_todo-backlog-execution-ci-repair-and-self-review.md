@@ -28,7 +28,7 @@ NOT verified, and why:
 ## a) Fully done
 
 | Item                                                                | Evidence                                                                                                                                                 |
-| ----                                                                | --------                                                                                                                                                 |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CI repair: removed the PipeWire PPA step that 404s on ubuntu-26.04  | `git diff 8d0962a HEAD -- .github/workflows/checks.yml`; cause confirmed in the logs of runs 47581324507, 45054410219, 42891771772, 42154041902          |
 | Stable-Rust CI job (build, fmt, clippy incl. tests, test)           | `checks.yml`, job `stable`; actionlint clean                                                                                                             |
 | `--locked` on CI build/test/clippy                                  | `checks.yml`                                                                                                                                             |
@@ -54,7 +54,7 @@ NOT verified, and why:
 ## b) Partially done
 
 | Item                         | What is missing                                                                                                                                                                                                                                                                               |
-| ----                         | ---------------                                                                                                                                                                                                                                                                               |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CI green                     | Fixed locally, never observed green on GitHub. Needs a push and a watched run.                                                                                                                                                                                                                |
 | Config-version hint          | Shipped and hand-tested. No test covers the default-path creation branch (it needs the `XDG_CONFIG_HOME` env lock); the template-parse half is covered indirectly. The README TOML example does not show `version`. The user's deployed config file is untouched and will warn until updated. |
 | Behavior change on first run | A freshly created config is now the parsed template; before, the first run used bare in-code defaults and ignored the file it had just written. Intentional, noted in the CHANGELOG, but not covered by a dedicated test.                                                                     |
@@ -73,7 +73,7 @@ NOT verified, and why:
 ## d) Totally fucked up (or was, until this session)
 
 | Problem                                                                                                                                                                                      | State                                                                                                 |
-| -------                                                                                                                                                                                      | -----                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | CI was red on every Checks run from 2026-11-06 to 2026-12-05, about a month, with nobody noticing                                                                                            | Cause found and removed locally. Not confirmed green on GitHub yet.                                   |
 | The TODO_LIST's only "High Impact" row (Node20 pins) was already done; meanwhile the real outage (CI red) had no row                                                                         | Row retired. Lesson: the list was verified against code but not against CI state.                     |
 | The docs named flags that do not exist (`--export`, `--import`) since the 0.6.0 rename                                                                                                       | Fixed in living docs. Historical CHANGELOG line left as written.                                      |
@@ -106,28 +106,28 @@ NOT verified, and why:
 
 ## f) Things to get done next (ranked; 20 real items, not padded to 50)
 
-| # | Task | Impact | Effort | Gate |
-| - | ---- | ------ | ------ | ---- |
-| 1 | Push `main`, watch the Checks run (both jobs) go green, record the run ID in TODO_LIST | High | S | needs owner push approval |
-| 2 | Release `0.6.3`: fold `[Unreleased]`, bump version, tag, push, verify tag CI | High | S | after 1 |
-| 3 | Update the deployed `~/.config/niri-session-manager/config.toml` (`version = 2`, Alacritty entries) so the new warning is silent | Medium | S | owner's file |
-| 4 | Fix BuildFlow EXE001 on `scripts/md-table-realign.py` (executable bit or drop shebang) | Medium | S | none |
-| 5 | Add `version = 2` to the README config example | Low | S | none |
-| 6 | Add a test for default-path config creation (env-locked) | Medium | S | none |
-| 7 | `scripts/test-count.sh` as the single source for CI `expected=` and docs | Medium | S | none |
-| 8 | Log `rustc --version` in both CI jobs | Low | S | after 1 |
-| 9 | Re-triage vulnix build-time advisories (due 2026-12-15) | Low | S | date |
-| 10 | Triage cargo-audit: `chrono` unmaintained (what uses it; is a replacement warranted?) | Medium | M | none |
-| 11 | Triage cargo-deny duplicate warnings (`syn` 3, `windows-sys`) and the unmatched license allowances in `deny.toml` | Low | S | none |
-| 12 | Correct FEATURES "audit clean (0 advisories)" claim | Low | S | after 10 |
-| 13 | Run BuildFlow docs-gates and resolve annotate, audit-all, cadence, freshness | Medium | M | after 4 |
-| 14 | File the PipeWire PPA removal upstream | Low | S | verify-before-filing |
-| 15 | ROADMAP Q3: name the daily-driver terminals | Medium | owner | question 1 |
-| 16 | ROADMAP Q5: decide terminal close-after-exit default | Medium | owner | question 3 |
-| 17 | Wezterm real-binary carrier soak | Low | S | needs install |
-| 18 | Apply captured layout geometry on restore | Medium | L | needs design and soak |
-| 19 | Run a real `scripts/soak-test.sh all` once CI is green, to confirm the exit trap on the live desktop | Medium | S | desktop disruption |
-| 20 | Harvest this section into TODO_LIST/ROADMAP via docs-health HARVEST | Low | S | owner instruction |
+| #  | Task                                                                                                                             | Impact | Effort | Gate                      |
+| -- | -------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------------------- |
+| 1  | Push `main`, watch the Checks run (both jobs) go green, record the run ID in TODO_LIST                                           | High   | S      | needs owner push approval |
+| 2  | Release `0.6.3`: fold `[Unreleased]`, bump version, tag, push, verify tag CI                                                     | High   | S      | after 1                   |
+| 3  | Update the deployed `~/.config/niri-session-manager/config.toml` (`version = 2`, Alacritty entries) so the new warning is silent | Medium | S      | owner's file              |
+| 4  | Fix BuildFlow EXE001 on `scripts/md-table-realign.py` (executable bit or drop shebang)                                           | Medium | S      | none                      |
+| 5  | Add `version = 2` to the README config example                                                                                   | Low    | S      | none                      |
+| 6  | Add a test for default-path config creation (env-locked)                                                                         | Medium | S      | none                      |
+| 7  | `scripts/test-count.sh` as the single source for CI `expected=` and docs                                                         | Medium | S      | none                      |
+| 8  | Log `rustc --version` in both CI jobs                                                                                            | Low    | S      | after 1                   |
+| 9  | Re-triage vulnix build-time advisories (due 2026-12-15)                                                                          | Low    | S      | date                      |
+| 10 | Triage cargo-audit: `chrono` unmaintained (what uses it; is a replacement warranted?)                                            | Medium | M      | none                      |
+| 11 | Triage cargo-deny duplicate warnings (`syn` 3, `windows-sys`) and the unmatched license allowances in `deny.toml`                | Low    | S      | none                      |
+| 12 | Correct FEATURES "audit clean (0 advisories)" claim                                                                              | Low    | S      | after 10                  |
+| 13 | Run BuildFlow docs-gates and resolve annotate, audit-all, cadence, freshness                                                     | Medium | M      | after 4                   |
+| 14 | File the PipeWire PPA removal upstream                                                                                           | Low    | S      | verify-before-filing      |
+| 15 | ROADMAP Q3: name the daily-driver terminals                                                                                      | Medium | owner  | question 1                |
+| 16 | ROADMAP Q5: decide terminal close-after-exit default                                                                             | Medium | owner  | question 3                |
+| 17 | Wezterm real-binary carrier soak                                                                                                 | Low    | S      | needs install             |
+| 18 | Apply captured layout geometry on restore                                                                                        | Medium | L      | needs design and soak     |
+| 19 | Run a real `scripts/soak-test.sh all` once CI is green, to confirm the exit trap on the live desktop                             | Medium | S      | desktop disruption        |
+| 20 | Harvest this section into TODO_LIST/ROADMAP via docs-health HARVEST                                                              | Low    | S      | owner instruction         |
 
 ## g) Questions I cannot answer myself
 
