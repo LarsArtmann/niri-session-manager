@@ -796,6 +796,16 @@ fn create_backup_copies_valid_session_file() {
         .filter(|e| e.path().extension().is_some_and(|ext| ext == "bak"))
         .collect();
     assert_eq!(backups.len(), 1, "valid session gets exactly one backup");
+    let name = backups[0].file_name().to_string_lossy().to_string();
+    let timestamp = name
+        .strip_prefix("session-")
+        .and_then(|rest| rest.strip_suffix(".bak"))
+        .expect("backup name is session-<timestamp>.bak");
+    let parsed = time::OffsetDateTime::parse(timestamp, &time::format_description::well_known::Rfc3339)
+        .expect("backup timestamp is RFC 3339");
+    assert_eq!(timestamp.len(), 20, "second precision, no fraction");
+    assert!(timestamp.ends_with('Z'), "UTC, so names sort chronologically");
+    assert!(parsed.unix_timestamp() > 1_700_000_000, "timestamp is plausible");
 }
 
 #[test]
