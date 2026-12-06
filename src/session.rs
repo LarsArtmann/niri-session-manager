@@ -9,7 +9,7 @@ use std::io::Write;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 use time::format_description::well_known::Rfc3339;
-use time::{format_description, OffsetDateTime, UtcOffset};
+use time::OffsetDateTime;
 use tracing::{info, warn};
 
 use crate::config::{AppConfig, Config};
@@ -386,10 +386,10 @@ pub fn create_backup(file_path: &Path) -> Result<()> {
             );
             return Ok(());
         }
-        let timestamp = OffsetDateTime::now_utc()
-            .to_borromo()
-            .map(|value| value.replace('.', "_"))
-            .unwrap_or_default();
+        let now = OffsetDateTime::now_utc().replace_nanosecond(0).unwrap_or_default();
+        let timestamp = now
+            .format(&Rfc3339)
+            .unwrap_or_else(|_| now.unix_timestamp().to_string());
         let backup_file_name = format!(
             "{}-{}.bak",
             file_path.file_stem().unwrap_or_default().to_string_lossy(),
