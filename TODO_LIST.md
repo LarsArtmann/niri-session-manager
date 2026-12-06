@@ -21,9 +21,9 @@
 
 ## Low Impact
 
-| Task                                                                                                                                                              | Status       | Impact | Effort | Evidence                                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Re-triage the accepted vulnix build-time advisories (quarterly; first due 2026-12-15): re-run the scan with a raised timeout and confirm the runtime closure is still clean | 🔵 `BLOCKED` | Low    | S      | not due yet; cadence and procedure in AGENTS.md Known Issues (set 2026-12-06)                                                                  |
+| Task                                                                                                                                                                        | Status       | Impact | Effort | Evidence                                                                                                                                      |
+| -----------------------------------------------------------------------------------------------------------------------------------------------------------------           | ------------ | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Re-triage the accepted vulnix build-time advisories (quarterly; first due 2026-12-15): re-run the scan with a raised timeout and confirm the runtime closure is still clean | 🔵 `BLOCKED` | Low    | S      | not due yet; cadence and procedure in AGENTS.md Known Issues (set 2026-12-06)                                                                 |
 
 ---
 

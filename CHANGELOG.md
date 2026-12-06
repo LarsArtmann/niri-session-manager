@@ -217,4 +217,4 @@ behavior fixes. No code changes on top of `0.4.0`.
 [0.5.0]: https://github.com/LarsArtmann/niri-session-manager/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/LarsArtmann/niri-session-manager/compare/v0.4.0...v0.4.1
 
-_Versions without a link have no git tag in this repository: `v0.6.1` was folded into the `0.6.2` range above, and 0.4.0, 0.3.0, and 0.2.0 predate the tag history._
+*Versions without a link have no git tag in this repository: `v0.6.1` was folded into the `0.6.2` range above, and 0.4.0, 0.3.0, and 0.2.0 predate the tag history.*
