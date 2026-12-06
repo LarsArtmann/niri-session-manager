@@ -12,10 +12,10 @@ serde_json = { version = "1.0.133", features = ["float_roundtrip"] }
 anyhow = "1.0.94"
 niri-ipc = "=26.4.0"
 dirs = "5.0"
-chrono = "0.4"
 toml = "0.8"
 tracing = "0.1"
 tracing-subscriber = "0.3"
+time = { version = "0.3", default-features = false, features = ["std", "formatting", "local-offset"] }
 
 [dev-dependencies]
 proptest = "1.11.0"
