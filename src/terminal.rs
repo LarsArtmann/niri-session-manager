@@ -29,9 +29,9 @@ pub fn get_shell_from_passwd() -> Option<String> {
     for line in passwd.lines() {
         let fields: Vec<&str> = line.split(':').collect();
         if fields.get(2).and_then(|f| f.parse::<u32>().ok()) == Some(uid) {
-            let shell = fields.get(6).map(|s| s.trim()).unwrap_or_default();
+            let shell = fields.get(6).map_or_else(String::new, |s| s.trim().to_string());
             if !shell.is_empty() {
-                return Some(shell.to_string());
+                return Some(shell);
             }
         }
     }

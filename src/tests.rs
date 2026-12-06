@@ -612,15 +612,15 @@ fn saved_window_silently_ignores_legacy_workspace_id() {
 fn config_default_values() {
     let c = TerminalStateConfig::default();
     assert!(c.enabled);
-    assert!(c.terminal_app_ids.contains(&"kitty".to_string()));
+    assert!(c.terminal_app_ids.iter().any(|id| id == "kitty"));
     // niri reports alacritty's app_id capitalized; both spellings must be
     // recognized or alacritty windows never capture terminal state and
     // restore falls back to spawning the (nonexistent) binary "Alacritty"
     // (found live 2026-09-16 via the CARRIER=alacritty soak).
-    assert!(c.terminal_app_ids.contains(&"Alacritty".to_string()));
-    assert!(c.terminal_app_ids.contains(&"alacritty".to_string()));
-    assert!(c.shell_names.contains(&"fish".to_string()));
-    assert!(c.helper_names.contains(&"kitten".to_string()));
+    assert!(c.terminal_app_ids.iter().any(|id| id == "Alacritty"));
+    assert!(c.terminal_app_ids.iter().any(|id| id == "alacritty"));
+    assert!(c.shell_names.iter().any(|name| name == "fish"));
+    assert!(c.helper_names.iter().any(|name| name == "kitten"));
     assert_eq!(c.max_walk_depth, 20);
     // The launch prefix for an unmapped app is the app_id verbatim, so the
     // capitalized "Alacritty" app_id needs a mapping to the real binary in
@@ -942,8 +942,8 @@ fn app_config_parses_partial_toml() {
 fn terminal_state_config_defaults() {
     let config: TerminalStateConfig = toml::from_str("").unwrap();
     assert!(config.enabled);
-    assert!(config.terminal_app_ids.contains(&"kitty".to_string()));
-    assert!(config.shell_names.contains(&"fish".to_string()));
+    assert!(config.terminal_app_ids.iter().any(|id| id == "kitty"));
+    assert!(config.shell_names.iter().any(|name| name == "fish"));
     assert_eq!(config.max_walk_depth, 20);
 }
 
