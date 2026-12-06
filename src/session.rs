@@ -386,11 +386,10 @@ pub fn create_backup(file_path: &Path) -> Result<()> {
             );
             return Ok(());
         }
-        let now = OffsetDateTime::from_unix_timestamp(OffsetDateTime::now_utc().unix_timestamp())
-            .unwrap_or_else(|_| OffsetDateTime::UNIX_EPOCH);
-        let timestamp = now
+        let timestamp = OffsetDateTime::from_unix_timestamp(OffsetDateTime::now_utc().unix_timestamp())
+            .context("Failed to build the backup timestamp")?
             .format(&Rfc3339)
-            .unwrap_or_else(|_| now.unix_timestamp().to_string());
+            .context("Failed to format the backup timestamp")?;
         let backup_file_name = format!(
             "{}-{}.bak",
             file_path.file_stem().unwrap_or_default().to_string_lossy(),
