@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Realign markdown table pipes to the aligned style markdownlint MD060 wants.
 
 Display-width aware: East Asian Wide/Fullwidth characters (emoji, CJK) count
