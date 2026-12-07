@@ -65,9 +65,9 @@ report: `2026-09-16_14-40_buildflow-triage-repo-tail-batch-and-alacritty-bug.md`
 1. ~~**markdownlint + drift-guard + CI count in GitHub CI**: added and
    locally parity-verified, but **zero runs on GitHub yet** — nothing pushed.
    The new workflow steps are unproven on a real runner (runner nix/PATH
-   quirks possible).~~ Proven on GitHub 2026-09-16: Checks green on `main` and the `v0.6.2` tag with the markdownlint step (runs `35101220116`, `35101221728`); drift-guard dispatches green; first weekly scheduled run green 2026-09-21 (run `35559642666`).
+   quirks possible).~~ done — proven on GitHub 2026-09-16: Checks green on `main` and the `v0.6.2` tag with the markdownlint step (runs `35101220116`, `35101221728`); drift-guard dispatches green; first weekly scheduled run green 2026-09-21 (run `35559642666`).
 2. ~~**Durability soak**: local 36-min leg green; the **overnight
-   deployed-service leg is the real evidence** and is blocked on deploy.~~ Deploy leg satisfied by production: the re-pinned 0.6.2 service has been saving since the ~2026-09-25 restart (fresh mtime + multi-day backup trail, observed 2026-09-26).
+   deployed-service leg is the real evidence** and is blocked on deploy.~~ done — deploy leg satisfied by production: the re-pinned 0.6.2 service has been saving since the ~2026-09-25 restart (fresh mtime + multi-day backup trail, observed 2026-09-26).
 3. **Suspend-hook test**: `--save-once` covered end-to-end against the
    fake; the live `sleep.target` oneshot leg is not exercised (systemctl
    blocked by CLI policy — user can run one suspend/resume cycle).
