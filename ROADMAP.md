@@ -38,7 +38,6 @@ Raw ideas:
 - SSH suspend guard integration
 - journald log-volume review (per-window restore info lines)
 - Cross-platform CI job (macOS build-only; proc module is linux-gated)
-- `nix flake check --all-systems` (aarch64)
 - ~~Split `src/main.rs` into modules once boundaries prove stable~~ done 2026-09-15: behavior-frozen split into config/ipc/session/terminal/restore/save (see `CHANGELOG.md` [0.6.0])
 
 ### 2. Reactive session keeping
@@ -77,7 +76,7 @@ Raw ideas:
 Raw ideas:
 
 - Coverage reporting in CI
-- `nix flake check --all-systems` (aarch64)
+- `nix flake check --all-systems` in CI (aarch64-linux and aarch64-darwin are declared in `flake.nix`, but a plain check on x86_64 omits them as incompatible, and CI runs no flake check at all)
 - Config TOML structural fuzzing beyond arbitrary-input no-panic
 - Broader harness window accessor if more tests need identity lookups
 

@@ -6,7 +6,7 @@
 
 cd "$(dirname "$0")/.." || exit 1
 
-DOCS=(README.md TODO_LIST.md FEATURES.md AGENTS.md ROADMAP.md CHANGELOG.md)
+DOCS=(README.md TODO_LIST.md FEATURES.md AGENTS.md ROADMAP.md CHANGELOG.md CONTRIBUTING.md)
 
 status=0
 
