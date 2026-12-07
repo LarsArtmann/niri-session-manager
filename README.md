@@ -112,12 +112,20 @@ apps = ["discord"]
 "com.mitchellh.ghostty" = ["ghostty"]
 "signal" = ["signal-desktop"]
 
-# Terminal state recovery — restore running commands inside terminals
+# Terminal state recovery: on restore, reopen each terminal with the command
+# and working directory it was running when the session was saved.
 [terminal_state]
+# Set to false to spawn terminals bare, without restoring their command.
 enabled = true
+# niri app_ids treated as terminals. Terminals not listed here restore as a
+# plain window. Add both spellings when niri reports an app_id capitalized.
 terminal_app_ids = ["kitty", "foot", "org.wezfurlong.wezterm", "com.mitchellh.ghostty", "alacritty", "Alacritty"]
+# Process names skipped when walking down to the command a terminal runs.
 shell_names = ["fish", "bash", "zsh", "sh", "dash", "-fish", "-bash", "-zsh", "-sh", "sudo", "doas"]
+# Helper processes a terminal spawns beside the real child (never the command).
 helper_names = ["kitten"]
+# How many process-tree levels to walk from the terminal to its command.
+# Must be at least 1.
 max_walk_depth = 20
 ```
 
