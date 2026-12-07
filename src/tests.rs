@@ -1707,6 +1707,20 @@ fn example_session_doc_deserializes() {
         windows.iter().all(|w| w.layout.is_some()),
         "the v5 example documents layout on every window"
     );
+
+    let reparsed: SessionData = serde_json::from_str(
+        &serde_json::to_string_pretty(&VersionedSession {
+            version: SESSION_FORMAT_VERSION,
+            windows: windows.clone(),
+        })
+        .unwrap(),
+    )
+    .expect("a session written by the manager reloads");
+    assert_eq!(
+        reparsed.into_windows(),
+        windows,
+        "the documented example survives a write/read round-trip unchanged"
+    );
 }
 
 #[test]
