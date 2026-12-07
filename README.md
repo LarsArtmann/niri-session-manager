@@ -192,6 +192,12 @@ The systemd user service is automatically configured to:
 - Use OOM score adjustment to avoid being killed first under memory pressure
 - Save the session before suspend (`saveOnSuspend`, a `sleep.target` oneshot)
 
+On `systemctl stop`, logout, or reboot the service is sent `SIGTERM`. It waits
+up to 5 seconds for the save loop to exit, then performs one final save (also
+bounded by 5 seconds), so a normal stop completes in well under 10 seconds and
+never loses the last layout. systemd's default stop timeout (90 seconds) leaves
+ample headroom.
+
 ## Storage
 
 - **Session file**: `$XDG_DATA_HOME/niri-session-manager/session.json`
@@ -215,3 +221,8 @@ bash scripts/soak-test.sh all    # real-hardware soak against a running niri (ph
 ```
 
 See `CONTRIBUTING.md` for the ground rules.
+
+## License
+
+GPL-3.0-only, see [`LICENSE.md`](LICENSE.md). The `niri-ipc` library this
+tool talks to niri through is GPL-3.0-or-later.
