@@ -26,7 +26,12 @@ buildRustPackage (
       lockFile = ./Cargo.lock;
     };
 
-    meta.mainProgram = "niri-session-manager";
-    meta.license = lib.licenses.gpl3Only;
+    meta = {
+      description = "Saves and restores niri window layouts across compositor restarts and reboots";
+      mainProgram = "niri-session-manager";
+      license = lib.licenses.gpl3Only;
+      # niri is a Linux compositor and terminal-state recovery walks /proc.
+      platforms = lib.platforms.linux;
+    };
   }
 )
