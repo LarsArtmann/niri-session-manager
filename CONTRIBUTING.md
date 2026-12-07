@@ -41,7 +41,14 @@ nix flake check       # flake + module + formatting
 6. **Docs are load-bearing.** `README.md` sells the tool; `TODO_LIST.md`,
    `FEATURES.md`, `ROADMAP.md`, `CHANGELOG.md` track reality. If you cite a
    file:line in docs, `scripts/docs-citations.sh` (CI) will verify it —
-   keep citations fresh.
+   keep citations fresh. After editing a Markdown table, run
+   `python3 scripts/md-table-realign.py <file>`: CI enforces the aligned
+   pipe style (MD060), and a cell that outgrew its column fails the build.
+7. **Environment-touching tests take the lock exactly once.** Tests that set
+   `$NIRI_SOCKET` or `$XDG_CONFIG_HOME` hold `IPC_ENV_LOCK` through
+   `FakeNiri::env()` / `FakeNiri::env_without_socket()` or
+   `ConfigHomeEnv::at(dir)`. The lock is not reentrant: two of these guards in
+   one test hang the whole suite instead of failing it.
 
 ## Single source of truth
 
