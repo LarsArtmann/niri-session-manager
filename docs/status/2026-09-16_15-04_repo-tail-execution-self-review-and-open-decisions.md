@@ -116,7 +116,7 @@ report: `2026-09-16_14-40_buildflow-triage-repo-tail-batch-and-alacritty-bug.md`
    value of the one action only the user can take (tag + re-pin). Every
    hour of delay is an hour of lost sessions.
 7. **Edit-freshness failures**: three multiedits rejected because I'd only
-   `sed`-viewed files, not `view`ed them. Known tool rule; cost round trips.
+   inspected files with `sed`, not with `view`. Known tool rule; cost round trips.
 8. **`kill` fumbling**: mvdan/sh has no kill builtin; burned two round trips
    before using python `os.kill`.
 

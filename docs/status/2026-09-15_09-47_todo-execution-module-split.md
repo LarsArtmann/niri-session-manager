@@ -67,7 +67,7 @@
   property tests.
 - `docs/example-session.json` rewritten to v5 (jq-validated).
 - **Found and fixed a real format bug while doing this:** serde_json's default float parser is
-  off-by-1-ULP lossy for some `f64`s. The new property tests failed on
+  off-by-1-ULP lossy for some values of type `f64`. The new property tests failed on
   `1801.8231164676984` vs `…86`, so `serde_json` now enables `float_roundtrip` (Cargo.toml).
   Without that, every session file carrying tile sizes would silently drift.
 
