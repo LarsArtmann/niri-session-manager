@@ -92,7 +92,10 @@ def realign(text: str) -> str:
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print("Usage: python3 scripts/md-table-realign.py FILE [FILE ...]", file=sys.stderr)
+        print(
+            "Usage: python3 scripts/md-table-realign.py FILE [FILE ...]",
+            file=sys.stderr,
+        )
         sys.exit(2)
     for name in sys.argv[1:]:
         path = Path(name)

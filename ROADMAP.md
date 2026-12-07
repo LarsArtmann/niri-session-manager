@@ -76,6 +76,8 @@ Raw ideas:
 Raw ideas:
 
 - Coverage reporting in CI
+- Release workflow: on a `v*` tag, build and attach binary artifacts to a GitHub Release (today the tag trigger only runs Checks)
+- Unused-dependency lint in CI (`cargo-machete` or `cargo-udeps`); the supply-chain step is cargo-deny only
 - `nix flake check --all-systems` in CI (aarch64-linux and aarch64-darwin are declared in `flake.nix`, but a plain check on x86_64 omits them as incompatible, and CI runs no flake check at all)
 - Config TOML structural fuzzing beyond arbitrary-input no-panic
 - Broader harness window accessor if more tests need identity lookups
