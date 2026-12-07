@@ -112,6 +112,11 @@ record; rationale in the linked code):
    README). Keep as-is, close after the command, or make it configurable?
    Awaiting maintainer decision; current behavior is the safe default
    (preserves scrollback, lets the user re-run).
+6. **Push and release cadence — open (2026-12-06).** `main` carries local
+   repairs that were never observed on GitHub CI, and `[Unreleased]` has
+   grown across three sessions. Standing policy (item 1) says ship fixes
+   instead of batching them. Open: may `main` be pushed so CI can be
+   observed, and should `0.6.3` be cut and tagged in the same step?
 
 ## Non-goals
 
