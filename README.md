@@ -17,7 +17,7 @@ A session manager for the Niri Wayland compositor that automatically saves and r
 - **Backup management** with configurable retention and corrupt-file protection
 - **Corrupted session recovery** — automatically falls back to the most recent valid `.bak` if `session.json` is corrupt
 - **Dry-run mode** — preview what would be restored without spawning anything
-- **Save on suspend** — a `sleep.target` hook saves the session right before the machine sleeps
+- **Save on suspend** — a `sleep.target` hook saves the session right before the machine sleeps; if the layout has not changed since the last save, it writes nothing and rotates no backup
 
 ### Reliability
 
