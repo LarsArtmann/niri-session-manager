@@ -2,6 +2,7 @@
 # Verifies that the living docs stay truthful:
 #   1. every `path/to/file.ext:NN` citation points at an existing file and line
 #   2. every relative markdown link target exists
+#   3. the lychee link-check config files still exist
 # Exits non-zero if any stale reference is found.
 
 cd "$(dirname "$0")/.." || exit 1
@@ -54,8 +55,15 @@ for doc in "${DOCS[@]}"; do
 	check_links "$doc"
 done
 
+for config in .lycheeignore lychee.toml; do
+	if [ ! -f "$config" ]; then
+		echo "MISSING LINK-CHECK CONFIG: $config"
+		status=1
+	fi
+done
+
 if [ "$status" -ne 0 ]; then
-	echo "docs-citations: FAILED (stale references above)"
+	echo "docs-citations: FAILED (findings above)"
 	exit 1
 fi
 echo "docs-citations: all citations and links resolve"
