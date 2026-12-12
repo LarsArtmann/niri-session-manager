@@ -1204,6 +1204,49 @@ async fn boot_restore_writes_marker_and_second_gate_run_is_skipped() {
     );
 }
 
+#[tokio::test]
+async fn vanishing_session_file_lets_boot_restore_run_again_within_one_boot() {
+    let niri = FakeNiri::start();
+    let _env = niri.env();
+    niri.set_windows(vec![fake_window(1, "firefox")]);
+    niri.set_workspaces(vec![niri_workspace(1, 1, Some("dev"), "DP-1")]);
+
+    let session = niri.temp_dir().join("session.json");
+    save_session_file(&session, &[saved_win(1, "firefox", "dev", 1, false)]);
+    let marker = get_restore_marker_path(&session);
+    // A marker for the CURRENT boot, exactly as a successful restore leaves it.
+    let Some(boot_id) = crate::restore::get_boot_id() else {
+        eprintln!("boot id unreadable on this platform: the gate has nothing to compare");
+        return;
+    };
+    std::fs::write(&marker, &boot_id).unwrap();
+    let config = ipc_config();
+    let app_config = AppConfig::default();
+
+    // Session file present: this boot was already restored, so the run is gated.
+    run_boot_restore(&session, &config, &app_config).await;
+    assert_eq!(
+        niri.spawn_commands().len(),
+        0,
+        "a same-boot marker with the session file present must gate the restore"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&marker).unwrap(),
+        boot_id,
+        "a gated run leaves the marker alone"
+    );
+
+    // The session file vanishes (fresh state): the same-boot marker must not
+    // block the next restore. A gated run would leave the session missing; a
+    // real re-run seeds a new session file from the current windows.
+    std::fs::remove_file(&session).unwrap();
+    run_boot_restore(&session, &config, &app_config).await;
+    assert!(
+        session.exists(),
+        "the second run must restore (seed a session) instead of being gated by the stale marker"
+    );
+}
+
 /// Polls until `pred` holds, failing the test after `timeout`.
 async fn wait_for_timeout(pred: impl Fn() -> bool, timeout: Duration) {
     let deadline = std::time::Instant::now() + timeout;
