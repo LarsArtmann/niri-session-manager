@@ -14,7 +14,7 @@ mod tests;
 
 use anyhow::{Context, Result};
 use clap::Parser;
-use niri_ipc::{Reply, Request, Response};
+use niri_ipc::{Request, Response};
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
@@ -28,11 +28,11 @@ use tokio::{
 use tracing::{info, warn};
 
 use crate::config::{config_version_hint, load_app_config, AppConfig, Config, RunMode};
-use crate::ipc::{niri_send, open_niri_socket, request_reply};
+use crate::ipc::niri_send;
 use crate::restore::{
     get_boot_id, get_restore_marker_path, run_boot_restore, should_restore_on_boot,
 };
-use crate::save::{reactive_save_session, shutdown_with_final_save};
+use crate::save::{reactive_save_session, request_event_stream, shutdown_with_final_save};
 use crate::session::{
     get_session_file_path, load_session_windows, run_export, run_import, save_session_with_backup,
     SavedWindow,
@@ -208,18 +208,8 @@ async fn run_protocol_probe() -> Result<ProtocolProbeReport> {
 /// end just ends the head read — the burst head is what the probe is after.
 fn probe_event_stream_head() -> Result<ProtocolProbeReport> {
     use crate::save::{event_reader, truncate_for_log, ReadEvent};
-    use std::io::BufReader;
 
-    let (stream, _shutdown_handle) =
-        open_niri_socket().context("Failed to connect to Niri IPC socket")?;
-    let mut stream = BufReader::new(stream);
-    match request_reply(&mut stream, &Request::EventStream)
-        .context("Failed to request event stream")?
-    {
-        Reply::Ok(Response::Handled) => {}
-        Reply::Err(msg) => anyhow::bail!("Niri refused the event stream: {msg}"),
-        _ => anyhow::bail!("Unexpected reply to event-stream request"),
-    }
+    let (mut stream, _shutdown_handle) = request_event_stream()?;
     stream
         .get_mut()
         .set_read_timeout(Some(PROBE_READ_TIMEOUT))

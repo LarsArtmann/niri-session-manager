@@ -329,18 +329,29 @@ pub fn event_reader(
     }
 }
 
+/// Blocking handshake that opens the niri socket and requests its event
+/// stream, shared by [`subscribe_event_stream`] and the `--protocol-probe`
+/// head read. Returns the reader positioned after niri's accepting reply,
+/// plus the socket's shutdown handle. The reply was read under
+/// `crate::ipc::IPC_REQUEST_TIMEOUT` and that read timeout is still set:
+/// each caller sets the timeout its own reads need.
+pub(crate) fn request_event_stream() -> Result<(BufReader<UnixStream>, UnixStream)> {
+    let (stream, socket_shutdown) =
+        open_niri_socket().context("Failed to connect to Niri IPC socket")?;
+    let mut stream = BufReader::new(stream);
+    match request_reply(&mut stream, &Request::EventStream)
+        .context("Failed to request event stream")?
+    {
+        Reply::Ok(Response::Handled) => {}
+        Reply::Err(msg) => anyhow::bail!("Niri refused the event stream: {msg}"),
+        _ => anyhow::bail!("Unexpected reply to event-stream request"),
+    }
+    Ok((stream, socket_shutdown))
+}
+
 pub async fn subscribe_event_stream() -> Result<EventConnection> {
     spawn_blocking(move || {
-        let (stream, socket_shutdown) =
-            open_niri_socket().context("Failed to connect to Niri IPC socket")?;
-        let mut stream = BufReader::new(stream);
-        match request_reply(&mut stream, &Request::EventStream)
-            .context("Failed to request event stream")?
-        {
-            Reply::Ok(Response::Handled) => {}
-            Reply::Err(msg) => anyhow::bail!("Niri refused the event stream: {msg}"),
-            _ => anyhow::bail!("Unexpected reply to event-stream request"),
-        }
+        let (mut stream, socket_shutdown) = request_event_stream()?;
         // The handshake reply was read under the request/reply timeout; event
         // lines legitimately arrive minutes apart, so clear it before the
         // reader parks on the stream.
