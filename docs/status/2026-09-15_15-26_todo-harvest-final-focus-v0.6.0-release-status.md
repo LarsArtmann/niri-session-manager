@@ -83,8 +83,8 @@ Nothing is broken — but ranked honestly, worst first:
 ~~16. `scripts/test-count.sh` as the single source for `expected=`.~~ **Superseded — `scripts/expected-test-count.sh` (derived floor).**
 17. `--all-systems` flake check in CI (aarch64 currently omitted). **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
 18. Release workflow: tag push → GitHub Release with notes from CHANGELOG. **→ routed to ROADMAP Theme 4 (tag-triggered release workflow)**
-19. ~~Investigate upstream treefmt-nix `nixfmt-rfc-style` deprecation warning (accepted, revisit when nixpkgs moves).~~ done — accepted and documented in AGENTS.md Known Issues (upstream deprecation, do not re-investigate)
-~~20. vulnix/buildflow timeout triage (build-time stdenv advisories, killed at >2 min) — formalize the acceptance in `deny.toml`/buildflow config.~~ done — TODO_LIST Low Impact: dated quarterly re-triage (first due 2026-12-15); AGENTS Known Issues
+19. ~~Investigate upstream treefmt-nix `nixfmt-rfc-style` deprecation warning (accepted, revisit when nixpkgs moves).~~ done — closed 2026-12-12: the warning came from the nixfmt-rfc-style alias in shell.nix, not from treefmt-nix; shell.nix uses nixfmt and the warning is gone
+~~20. vulnix/buildflow timeout triage (build-time stdenv advisories, killed at >2 min) — formalize the acceptance in `deny.toml`/buildflow config.~~ done — TODO_LIST Low Impact: re-triage row plus `vulnix-whitelist.toml` (triaged early on 2026-12-12; the waivers expire 2027-03-15); AGENTS Known Issues
 
 **Product/UX**
 21. ~~Restore-side application of captured v5 geometry (the big one; gated on soak).~~ done — routed to ROADMAP (geometry application idea, gated on soak-data review)

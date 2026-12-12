@@ -153,7 +153,7 @@
 8. ~~**Benchmark doc not re-run.** The ignored `restore_burst` benchmark measures restore~~ done (re-run unchanged (100.4 ms/window); restore-burst.md carries the dated result)
    ~~throughput; the spawn path changed materially (spawn_blocking). `docs/benchmarks/restore-burst.md`~~
    ~~numbers may now be stale.~~
-9. ~~**Nix evaluation warning observed, not recorded.** `nix flake check` emits~~ done (recorded in AGENTS.md known-issues)
+9. ~~**Nix evaluation warning observed, not recorded.** `nix flake check` emits~~ done (recorded in AGENTS.md known-issues; on 2026-12-12 the warning was traced to the nixfmt-rfc-style alias in shell.nix and is gone)
    ~~"nixfmt-rfc-style is now the same as pkgs.nixfmt" — judged an upstream/treefmt-nix~~
    ~~deprecation (the repo's `flake.nix` already uses the current `nixfmt.enable`), but it is not~~
    ~~written into AGENTS.md known-issues, so the next session will re-investigate it.~~
@@ -291,7 +291,7 @@ ones I would do first.
 6. ~~**Run markdownlint / deadnix / statix / cargo-deny / cargo-audit locally** (devshell) to match~~ done (nixfmt, deadnix, statix, cargo-deny green locally (markdownlint is not a CI step; advisories covered by cargo-deny))
    ~~CI before the next "done". (Low)~~
 7. ~~**Add `#[arg(help = …)]` to all six tunables**, stating the exponential retry semantics. (Low)~~ done (done as clap doc comments on the five undocumented tunables; --help output verified)
-8. ~~**Record the nixfmt-rfc-style deprecation** in AGENTS known-issues (upstream; accepted). (Low)~~ done (in AGENTS.md known-issues)
+8. ~~**Record the nixfmt-rfc-style deprecation** in AGENTS known-issues (upstream; accepted). (Low)~~ done (in AGENTS.md known-issues; the warning itself went away on 2026-12-12 when shell.nix dropped the nixfmt-rfc-style alias)
 9. ~~**Add the harness rule to AGENTS**: never assert spawn arrival order or spawned ids. (Low)~~ done (in AGENTS.md testing section)
 10. ~~**Test the `--retry-delay 0` immediate-retry path end-to-end.** (Low)~~ done (zero_retry_delay_retries_immediately_after_a_failed_spawn)
 

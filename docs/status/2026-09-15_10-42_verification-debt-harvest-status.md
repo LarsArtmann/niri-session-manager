@@ -356,7 +356,7 @@ on soak. (ROADMAP.)
 ~~46. Re-run the benchmark at the next behavioral change to the restore path (standing rule~~ done — standing rule in docs/benchmarks/restore-burst.md and the CONTRIBUTING release steps; re-runs recorded 2026-09-15 and 2026-09-16
 from restore-burst.md, not a new task).
 47. Re-check the niri non-goals on the next major niri release (standing ROADMAP rule). **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
-~~48. Watch treefmt-nix upstream for the nixfmt wrapper rename (warning disappears upstream;~~ done — in-repo side done (`nixfmt.enable` in flake.nix); the remaining upstream deprecation warning is accepted in AGENTS Known Issues
+~~48. Watch treefmt-nix upstream for the nixfmt wrapper rename (warning disappears upstream;~~ done — in-repo side done (`nixfmt.enable` in flake.nix); the remaining warning was traced on 2026-12-12 to the nixfmt-rfc-style alias in shell.nix, not to treefmt-nix, and is gone
 no in-repo action).
 ~~49. Consider dropping AGENTS' `~` module line-counts if they ever mislead a session.~~ done — AGENTS.md no longer carries per-module line counts
 ~~50. After items 1–12: re-run all gates and ANNOTATE this report with outcomes.~~ done — gates green and this report annotated in the 2026-12-12 docs-health pass
