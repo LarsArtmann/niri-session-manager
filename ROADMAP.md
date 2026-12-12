@@ -27,17 +27,19 @@ Raw ideas:
   **applying** the captured geometry at restore — decide resize vs.
   column-index navigation first, and gate on the real-hardware soak test
   (the captured data currently has no consumer; see TODO_LIST for the
-  interim `--health-check` coverage row).
+  layout geometry row).
 - Watch niri upstream IPC for window-position application support before
   building our own geometry applier
 - Multi-monitor soak scenarios: output rename/reorder while windows are open
 - Duplicate-window dedup on save (distinct from single-instance dedup)
 - Config hot-reload via file watching (inotify) — restart picks up changes today
 - Per-app restore delay tuning, `--migrate` session-file migration command
-- ~~Spawn-timeout exponential backoff~~ done 2026-09-15: `--retry-delay` is the base of a capped exponential backoff (`next_retry_delay`, see `CHANGELOG.md` [0.6.0])
 - SSH suspend guard integration
 - journald log-volume review (per-window restore info lines)
 - Cross-platform CI job (macOS build-only; proc module is linux-gated)
+- Overview-state IPC (niri v25.05): evaluate whether anything there is
+  session-relevant
+- ~~Spawn-timeout exponential backoff~~ done 2026-09-15: `--retry-delay` is the base of a capped exponential backoff (`next_retry_delay`, see `CHANGELOG.md` [0.6.0])
 - ~~Split `src/main.rs` into modules once boundaries prove stable~~ done 2026-09-15: behavior-frozen split into config/ipc/session/terminal/restore/save (see `CHANGELOG.md` [0.6.0])
 
 ### 2. Reactive session keeping
@@ -48,8 +50,10 @@ remains raw:
 
 - Layout-change coalescing beyond the fixed 2s debounce (adaptive quiet
   windows during interactive drags)
+- Save debounce as a config knob (today the fixed 2s const `SAVE_DEBOUNCE_SECS`)
 - Event-flood safety valve in the save loop (cap saves/sec under window churn)
 - Restore knowledge of focus across a multi-monitor focus history
+- Revisit the polling-fallback default (the save interval while the stream is down)
 
 ### 3. Operability
 
@@ -60,10 +64,26 @@ Raw ideas:
 - systemd notify readiness signaling (`Type=notify`)
 - Dry-run output designed for humans _and_ for machine diffing
 - IPC health/status endpoint beyond the `--health-check` one-shot
+- Machine-readable `--health-check --json` output for scripting and monitoring
+- Retry and backoff state in the health check
 - `--print-config` support/debug mode (dump effective CLI+TOML config)
+- `--explain` mode: why each saved window is or is not spawned
 - Per-window outcome summary log line at restore end
+- Structured journald fields (key=value pairs for filtering)
+- Shell completions and a man page (`clap_complete`)
+- JSON Schema for the session file (`--schema` or a generated file) for external tooling
+- Module option for the session directory (today fixed by `XDG_DATA_HOME`)
 - Export/import scope: decide and document whether the restore marker belongs in exports
 - Backup compression or retention-policy review
+- Age-based backup retention alongside the count cap
+- Counter for sessions recovered from a backup (how often the fallback fires)
+- Warn at save time about stale workspace names (a saved name no resolver will match)
+- README troubleshooting section
+- Demo cast (Asciinema/GIF) of `--dry-run` output for the README
+- Lifecycle note for contributors (boot gate, `run_boot_restore`, the save loop)
+- Soak gating: a `--save-once`-based timer check while a soak week runs
+- fsync frequency versus battery evaluation (every save fsyncs the file and its directory)
+- Revisit the `max_walk_depth` default
 - `--retry-base-delay` rename decision (the flag now takes a base delay, not a fixed delay; a rename is a breaking CLI change for SystemNix — coordinate before pinning)
 - `IPC_REQUEST_TIMEOUT` configurability — considered 2026-09-16 and deferred:
   the 5s const already bounds hangs with a logged error, nothing observed
@@ -76,11 +96,22 @@ Raw ideas:
 Raw ideas:
 
 - Coverage reporting in CI
-- Release workflow: on a `v*` tag, build and attach binary artifacts to a GitHub Release (today the tag trigger only runs Checks)
+- Release workflow: on a `v*` tag, build and attach binary artifacts to a GitHub Release with notes from CHANGELOG (today the tag trigger only runs Checks)
 - Unused-dependency lint in CI (`cargo-machete` or `cargo-udeps`); the supply-chain step is cargo-deny only
-- `nix flake check --all-systems` in CI (aarch64-linux and aarch64-darwin are declared in `flake.nix`, but a plain check on x86_64 omits them as incompatible, and CI runs no flake check at all)
+- cargo-deny must fail closed: a planted-advisory test proves the CI step goes red
+- All-systems flake check in CI: `nix flake check --all-systems` (aarch64-linux and aarch64-darwin are declared in `flake.nix`, but a plain check on x86_64 omits them as incompatible, and CI runs no flake check at all); the alternative is restricting the flake's `systems` to the platforms the consumer actually uses
+- Flake checks for `cargo test` and clippy (today the flake checks formatting only)
+- NixOS module VM test (`nixosTests`) for the generated units
+- Scheduled weekly Checks run (flake and advisory drift; the drift-guard covers niri-ipc only)
+- lychee link checking in CI (`.lycheeignore` and `lychee.toml` exist; CI does not run lychee)
+- docs-gates battery in CI (freshness, annotate, routing, cadence run locally through BuildFlow only)
 - Config TOML structural fuzzing beyond arbitrary-input no-panic
 - Broader harness window accessor if more tests need identity lookups
+- Doc comments for the remaining harness getters in `src/fake_niri.rs` (only some carry one)
+- Benchmark CI job (nightly or manual) with a loose regression threshold
+- Save-path benchmark (the ignored `restore_burst` covers the other direction)
+- Suite-repeat helper (`scripts/`, loops the suite N times for the 5x rule)
+- Suite diet: injectable tick durations (debounce, poll) so integration tests stop sleeping in real time
 
 ## Open Questions
 
@@ -113,11 +144,32 @@ record; rationale in the linked code):
    README). Keep as-is, close after the command, or make it configurable?
    Awaiting maintainer decision; current behavior is the safe default
    (preserves scrollback, lets the user re-run).
-6. **Push and release cadence — open (2026-12-06).** `main` carries local
-   repairs that were never observed on GitHub CI, and `[Unreleased]` has
-   grown across three sessions. Standing policy (item 1) says ship fixes
-   instead of batching them. Open: may `main` be pushed so CI can be
-   observed, and should `0.6.3` be cut and tagged in the same step?
+6. **Push and release cadence — open (2026-12-06, updated 2026-12-12).**
+   Repairs keep landing locally and are pushed only by the auto-commit
+   daemon, so the Checks workflow goes unobserved for days: it was red for a
+   month (2026-11-06 to 2026-12-05) and red again from 2026-12-07, each time
+   for a defect a watched run would have caught the same day. Open: should
+   `main` be pushed after every verified change, and should `0.6.3` be cut
+   and tagged once Checks is green?
+7. **Focus tie-break policy — open (2026-12-12).** `focus_timestamp` (niri-ipc
+   25.11+, present in the pinned crate) could break ties when several saved
+   windows claim focus, or pick the most recently focused one. Decide whether
+   restore should use it; today the saved `is_focused` window wins outright.
+8. **Commit and push policy — open (2026-12-12).** Work lands through
+   heuristic auto-commits and is pushed by a daemon or on explicit request;
+   nothing else is protected. Decide: labeled commits per change (or let the
+   daemon stand), who may push `main`, and whether the fork's `main` gets
+   branch protection. Question 6 is the immediate instance.
+9. **Quality-tooling policy — open (2026-12-12).** Several detect-only tools
+   are configured but gate nothing (jscpd, lychee), and some checks run both
+   in CI and in BuildFlow, or only locally. Decide per tool: CI gate,
+   BuildFlow gate, advisory, or drop. Includes third-party CI actions, a
+   docs-freshness job (the docs-gates battery) in CI, and a pre-commit clippy
+   gate.
+10. **License intent — open (2026-09-06).** The crate declares
+    `GPL-3.0-only` (a conservative first declaration; `LICENSE.md` ships the
+    plain v3 text) while `niri-ipc` is `GPL-3.0-or-later`. Switching to
+    `-or-later` changes a published manifest field and is an owner call.
 
 ## Non-goals
 
@@ -156,4 +208,4 @@ Things we are deliberately NOT pursuing and why:
 
 ---
 
-_Reconstructed 2026-09-03 from the archived status reports in `docs/status/archived/`._
+_Reconstructed 2026-09-03 from the archived status reports in `docs/status/archived/`; raw ideas from the 2026-09 to 2026-12 status reports were merged in on 2026-12-12._
