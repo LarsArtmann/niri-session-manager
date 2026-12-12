@@ -49,6 +49,18 @@ nix flake check       # flake + module + formatting
    `FakeNiri::env()` / `FakeNiri::env_without_socket()` or
    `ConfigHomeEnv::at(dir)`. The lock is not reentrant: two of these guards in
    one test hang the whole suite instead of failing it.
+8. **Know the lint and docs tooling.** Clippy denies live in one place,
+   `[lints.clippy]` in `Cargo.toml`. The three test modules carry a scoped
+   `#![allow(...)]` block because tests assert with `unwrap`/`expect`; a new
+   test module copies that block (CI lints tests too, via `--all-targets`).
+   Markdown is checked by markdownlint (`.markdownlint.json`, enforced in CI)
+   and formatted by dprint (`dprint.json`, which excludes `CHANGELOG.md`).
+   `jscpd` flags the deliberate test-fixture similarity in `src/proc.rs` and
+   `src/fake_niri.rs`: each clone is that test's input data, not shared logic,
+   and is not extracted. Status reports under `docs/status/` are maintained
+   with the `docs-gates` battery (annotate, freshness, cadence) and are
+   annotated per cell (`~~cell~~ verdict`), never with a whole-row strike,
+   which a formatter can re-wrap.
 
 ## Single source of truth
 
@@ -60,8 +72,14 @@ nix flake check       # flake + module + formatting
 
 1. Update `CHANGELOG.md` (Keep a Changelog style; reference fix commits).
 2. Bump `Cargo.toml` version.
-3. `cargo test --locked && cargo clippy --locked --all-features --all-targets && cargo fmt --all -- --check && nix build && nix flake check`
-4. Tag `vX.Y.Z` (annotated) and push `main` + the tag.
+3. Verify: `cargo test --locked`, `cargo clippy --locked --all-features
+   --all-targets`, `cargo fmt --all -- --check`, `nix build`,
+   `nix flake check`, and the supply chain
+   (`nix develop -c cargo deny check advisories licenses bans sources`).
+4. When the restore path changed, re-run the ignored benchmark
+   (`cargo test restore_burst --release -- --ignored --nocapture`) and refresh
+   `docs/benchmarks/restore-burst.md`.
+5. Tag `vX.Y.Z` (annotated) and push `main` + the tag.
 
 ## Commit style
 
