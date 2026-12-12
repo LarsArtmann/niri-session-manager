@@ -964,6 +964,33 @@ fn terminal_state_config_defaults() {
     assert_eq!(config.max_walk_depth, 20);
 }
 
+#[test]
+fn fallback_interval_counts_save_interval_in_minutes_and_clamps_zero() {
+    assert_eq!(fallback_interval(15), Duration::from_secs(15 * 60));
+    assert_eq!(fallback_interval(1), Duration::from_secs(60));
+    assert_eq!(
+        fallback_interval(0),
+        Duration::from_secs(60),
+        "zero must not become a busy loop"
+    );
+}
+
+#[test]
+fn help_states_the_save_interval_unit_the_code_uses() {
+    let err = Config::try_parse_from(["niri-session-manager", "--help"]).unwrap_err();
+    assert_eq!(err.kind(), ErrorKind::DisplayHelp);
+    let help = err.render().to_string();
+    assert!(help.contains("--save-interval <MINUTES>"), "{help}");
+    assert!(
+        help.contains("Minutes between polling-fallback saves"),
+        "{help}"
+    );
+    assert!(
+        !help.contains("Seconds between polling-fallback"),
+        "the flag is minutes everywhere in the code: {help}"
+    );
+}
+
 fn saved_win(id: u64, app: &str, name: Option<&str>, idx: Option<u8>) -> SavedWindow {
     SavedWindow {
         id,
