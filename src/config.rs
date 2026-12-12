@@ -261,8 +261,8 @@ pub fn load_app_config(explicit_path: Option<&Path>) -> Result<AppConfig> {
 // user-facing switch, which is exactly what a CLI struct is for.
 #[allow(clippy::struct_excessive_bools)]
 pub struct Config {
-    /// Seconds between polling-fallback saves when the niri event stream is down
-    #[arg(long, default_value = "15")]
+    /// Minutes between polling-fallback saves when the niri event stream is down
+    #[arg(long, value_name = "MINUTES", default_value = "15")]
     pub save_interval: u64,
 
     /// How many timestamped session backups to keep before pruning the oldest
@@ -293,11 +293,12 @@ pub struct Config {
     #[arg(long = "config-file", value_name = "PATH")]
     pub app_config_path: Option<PathBuf>,
 
-    /// Restore the saved session, then exit (no periodic saving)
+    /// Restore the saved session, then exit (no save loop)
     #[arg(long, conflicts_with = "save_only")]
     pub restore: bool,
 
-    /// Skip the boot restore and only run periodic saving
+    /// Skip the boot restore and run only the save loop (event-driven saves with a
+    /// periodic fallback)
     #[arg(long, conflicts_with = "restore")]
     pub save_only: bool,
 
