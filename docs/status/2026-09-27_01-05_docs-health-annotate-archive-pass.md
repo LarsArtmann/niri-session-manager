@@ -24,7 +24,7 @@
 12. **Harvest ledger** (dispositions for everything pulled forward this pass):
 
 | Source (report §item)                                                                                                                                                       | Disposition            | Destination / reason                                                          |
-| ---------------------------------------------------------------------------------------------------------------------------                                                 | ---------------------- | ----------------------------------------------------------------------------- |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------- |
 | ~~15-04 f8/e2 soak end-of-run cleanup~~ done — phase C in scripts/soak-test.sh closes the carrier windows from an EXIT trap                                                 | ~~new row~~            | ~~TODO_LIST Low (verified still open: no trap/EXIT in script)~~               |
 | ~~15-04 f9 table realigner → scripts/~~ done — scripts/md-table-realign.py exists (display-width aware)                                                                     | ~~done in this pass~~  | ~~`scripts/md-table-realign.py`; TODO row removed~~                           |
 | ~~15-04 f11 config-version hint~~ done — `config_version_hint` in src/config.rs; CHANGELOG schema-version entry                                                             | ~~new row~~            | ~~TODO_LIST Low~~                                                             |
