@@ -137,6 +137,14 @@ pub fn truncate_for_log(line: &str) -> String {
     line.chars().take(UNPARSED_LOG_CHAR_LIMIT).collect()
 }
 
+/// Polling-fallback period derived from `--save-interval`, which is counted
+/// in minutes. A zero argument clamps to one interval instead of producing a
+/// busy loop (the startup validation rejects zero as well).
+#[must_use]
+pub fn fallback_interval(save_interval_minutes: u64) -> Duration {
+    Duration::from_secs(save_interval_minutes.max(1).saturating_mul(60))
+}
+
 /// Long-lived save loop: subscribes to niri's event stream and saves shortly
 /// after layout activity settles (debounced), instead of blind polling.
 /// When the stream is unavailable or dies, falls back to saving at the
@@ -147,7 +155,7 @@ pub async fn reactive_save_session(
     app_config: AppConfig,
     shutdown: watch::Receiver<bool>,
 ) {
-    let interval = Duration::from_secs(config.save_interval.max(1).saturating_mul(60));
+    let interval = fallback_interval(config.save_interval);
     run_reactive_save_session(file_path, config, app_config, interval, shutdown).await;
 }
 
@@ -161,14 +169,14 @@ pub async fn run_reactive_save_session(
     mut shutdown: watch::Receiver<bool>,
 ) {
     let debounce = Duration::from_secs(SAVE_DEBOUNCE_SECS);
+    let fallback_min = config.save_interval.max(1);
     let mut reconnect_delay = RECONNECT_DELAY_INITIAL;
     let mut rapid_deaths: u32 = 0;
     let mut total_deaths: u32 = 0;
     let mut deaths_since_summary: u32 = 0;
     info!(
         "Starting reactive save task (niri event stream, debounce {}s, fallback interval {} min)",
-        SAVE_DEBOUNCE_SECS,
-        config.save_interval.max(1)
+        SAVE_DEBOUNCE_SECS, fallback_min
     );
 
     'outer: loop {
@@ -180,7 +188,7 @@ pub async fn run_reactive_save_session(
                 "Niri event stream died {rapid_deaths} times without staying up {}s; \
                  mixing periodic saves ({fallback_min} min) between reconnects",
                 RECONNECT_HEALTHY_STREAM.as_secs(),
-                fallback_min = config.save_interval.max(1)
+                fallback_min
             );
             match periodic_fallback_until_stream(
                 &file_path,
@@ -199,8 +207,7 @@ pub async fn run_reactive_save_session(
                 Ok(connection) => connection,
                 Err(e) => {
                     warn!(
-                        "Niri event stream unavailable ({e}); falling back to periodic saves ({} min)",
-                        config.save_interval.max(1)
+                        "Niri event stream unavailable ({e}); falling back to periodic saves ({fallback_min} min)"
                     );
                     match periodic_fallback_until_stream(
                         &file_path,
