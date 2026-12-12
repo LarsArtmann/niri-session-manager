@@ -2,7 +2,9 @@
 name = "niri-session-manager"
 version = "0.6.2"
 edition = "2021"
+description = "Saves and restores niri window layouts across compositor restarts and reboots"
 license = "GPL-3.0-only"
+keywords = ["niri", "wayland", "session", "window-management", "compositor"]
 
 [dependencies]
 tokio = { version = "1.41.1", features = ["full"] }

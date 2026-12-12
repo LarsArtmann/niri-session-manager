@@ -27,7 +27,7 @@ buildRustPackage (
     };
 
     meta = {
-      description = "Saves and restores niri window layouts across compositor restarts and reboots";
+      description = cargoToml.package.description;
       mainProgram = "niri-session-manager";
       license = lib.licenses.gpl3Only;
       # niri is a Linux compositor and terminal-state recovery walks /proc.
