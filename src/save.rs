@@ -335,7 +335,7 @@ pub fn event_reader(
 /// plus the socket's shutdown handle. The reply was read under
 /// `crate::ipc::IPC_REQUEST_TIMEOUT` and that read timeout is still set:
 /// each caller sets the timeout its own reads need.
-pub(crate) fn request_event_stream() -> Result<(BufReader<UnixStream>, UnixStream)> {
+pub fn request_event_stream() -> Result<(BufReader<UnixStream>, UnixStream)> {
     let (stream, socket_shutdown) =
         open_niri_socket().context("Failed to connect to Niri IPC socket")?;
     let mut stream = BufReader::new(stream);
