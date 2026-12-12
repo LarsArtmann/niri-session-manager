@@ -211,6 +211,7 @@ pub fn resolve_child_process(
     None
 }
 
+// jscpd:ignore-start
 #[cfg(test)]
 // Deliberate lint exemption (see AGENTS.md "Testing"): same policy as
 // src/tests.rs for the inline proc-tree fixtures.
@@ -232,7 +233,8 @@ mod tests {
 
     // The repeated kitty/fish/child setups below are deliberate: each test's
     // fake proc-tree shape is its input data, kept inline so every scenario
-    // reads top-to-bottom (jscpd flags them; do not extract).
+    // reads top-to-bottom. The module sits between jscpd ignore markers so the
+    // duplication scanner stays meaningful for production code (do not extract).
     fn create_fake_proc_dir(dir: &Path, pid: u32) -> PathBuf {
         let pid_dir = dir.join(pid.to_string());
         fs::create_dir_all(&pid_dir).unwrap();
@@ -579,3 +581,4 @@ mod tests {
         assert!(!is_helper("btop", &helpers));
     }
 }
+// jscpd:ignore-end
