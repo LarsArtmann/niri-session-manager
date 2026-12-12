@@ -60,7 +60,10 @@ nix flake check       # flake + module + formatting
    and is not extracted. Status reports under `docs/status/` are maintained
    with the `docs-gates` battery (annotate, freshness, cadence) and are
    annotated per cell (`~~cell~~ verdict`), never with a whole-row strike,
-   which a formatter can re-wrap.
+   which a formatter can re-wrap. External links are checked by lychee
+   (`.lycheeignore` + `lychee.toml`: fsf.org is unreachable for checkers and
+   gnu.org rate-limits them); it runs through BuildFlow, not through CI, and
+   `scripts/docs-citations.sh` fails when either config file disappears.
 
 ## Single source of truth
 
