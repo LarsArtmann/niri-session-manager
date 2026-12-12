@@ -1243,6 +1243,10 @@ async fn polling_fallback_saves_when_event_stream_refused_then_recovers() {
     // periodic saves at the injected 40 ms interval instead of waiting out
     // the configured minutes.
     wait_for_timeout(|| session.exists(), Duration::from_secs(10)).await;
+    let fallback_save = std::fs::read_to_string(&session)
+        .expect("a fallback save is readable once it exists (atomic rename)");
+    serde_json::from_str::<crate::session::SessionData>(&fallback_save)
+        .expect("a save written without an event stream must be a valid session, never garbage");
 
     // Phase 2: once the refusals are consumed, the recovered subscription is
     // used directly (not discarded) and event-driven saves resume.
