@@ -7,6 +7,10 @@ padding breaks MD060 on emoji-bearing tables (the 2026-09-16 lesson).
 Usage: python3 scripts/md-table-realign.py FILE [FILE ...]
 Only lines that belong to a table (start with `|`) outside fenced code blocks
 are touched; everything else passes through unchanged. Idempotent.
+
+Separator cells are padded with dashes, the form dprint also produces, so a
+column that grew wider does not leave a `----    ` cell for the next formatter
+run to rewrite.
 """
 
 import sys
@@ -47,11 +51,17 @@ def is_separator(cells: list[str]) -> bool:
     return all(set(c.strip()) <= set("-: ") and c.strip() for c in cells)
 
 
-def render(cells: list[str], widths: list[int]) -> str:
-    padded = [
-        f" {c.strip()}{' ' * (w - display_width(c.strip()))} "
-        for c, w in zip(cells, widths)
-    ]
+def render(cells: list[str], widths: list[int], separator: bool = False) -> str:
+    padded = []
+    for cell, width in zip(cells, widths):
+        text = cell.strip()
+        fill = "-" if separator else " "
+        gap = fill * (width - display_width(text))
+        if separator and text.endswith(":"):
+            text = text[:-1] + gap + ":"
+        else:
+            text += gap
+        padded.append(f" {text} ")
     return "|" + "|".join(padded) + "|"
 
 
@@ -86,7 +96,7 @@ def realign(text: str) -> str:
         block = [c + [""] * (ncols - len(c)) for c in block]
         widths = [max(display_width(c[j].strip()) for c in block) for j in range(ncols)]
         for cells in block:
-            out.append(render(cells, widths))
+            out.append(render(cells, widths, is_separator(cells)))
     return "\n".join(out)
 
 
