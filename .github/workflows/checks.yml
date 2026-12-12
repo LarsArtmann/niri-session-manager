@@ -30,13 +30,13 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build
         run: cargo build --locked --verbose
-      - name: Run tests
-        run: cargo test --locked --verbose
-      - name: Assert test count (a refactor must not silently drop tests)
+      - name: Run tests and assert the count (a refactor must not silently drop tests)
         run: |
-          output=$(cargo test --locked 2>&1)
+          set -o pipefail
+          cargo test --locked --verbose 2>&1 | tee "$RUNNER_TEMP/cargo-test.log"
+          output=$(cat "$RUNNER_TEMP/cargo-test.log")
           echo "$output" | grep -E "^test result:" || true
-          passed=$(echo "$output" | grep -oE '[0-9]+ passed; 0 failed' | head -1 | grep -oE '^[0-9]+')
+          passed=$(echo "$output" | grep -oE '[0-9]+ passed; 0 failed' | head -1 | grep -oE '^[0-9]+' || true)
           expected=$(bash scripts/expected-test-count.sh)
           if [ -z "$passed" ] || [ "$passed" -lt "$expected" ]; then
             echo "::error::Test count dropped: got '${passed:-none}', expected at least $expected"
