@@ -187,8 +187,7 @@ pub async fn run_reactive_save_session(
             warn!(
                 "Niri event stream died {rapid_deaths} times without staying up {}s; \
                  mixing periodic saves ({fallback_min} min) between reconnects",
-                RECONNECT_HEALTHY_STREAM.as_secs(),
-                fallback_min
+                RECONNECT_HEALTHY_STREAM.as_secs()
             );
             match periodic_fallback_until_stream(
                 &file_path,
