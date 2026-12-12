@@ -20,6 +20,13 @@ allow = [
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+skip = [
+  { name = "windows-link" },
+  { name = "windows-sys" },
+]
+skip-tree = [
+  { name = "redox_users" },
+]
 
 [sources]
 unknown-registry = "deny"
