@@ -1,0 +1,11 @@
+# BuildFlow Configuration
+# See: https://github.com/LarsArtmann/buildflow
+
+# pytest-test: the repo's only Python file is the scripts/md-table-realign.py
+# maintenance tool, not a test suite. pytest collects 0 items and its banner
+# lines surface as six warning findings on every run. The script stays gated
+# by ruff-check, ruff-format, mypy, bandit and vulture, and by markdownlint's
+# MD060 rule in CI on the tables it re-pads. Remove this skip when Python
+# tests exist.
+skip_steps:
+  - pytest-test

@@ -28,8 +28,15 @@ buildRustPackage (
 
     meta = {
       description = cargoToml.package.description;
+      homepage = "https://github.com/LarsArtmann/niri-session-manager";
       mainProgram = "niri-session-manager";
       license = lib.licenses.gpl3Only;
+      maintainers = [
+        {
+          name = "Lars Artmann";
+          github = "LarsArtmann";
+        }
+      ];
       # niri is a Linux compositor and terminal-state recovery walks /proc.
       platforms = lib.platforms.linux;
     };
