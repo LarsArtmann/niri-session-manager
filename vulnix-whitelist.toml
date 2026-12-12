@@ -1,0 +1,108 @@
+# vulnix waivers for `buildflow -s vulnix`, which scans ./result (build-time closure by default) whenever that link exists.
+# Triaged 2026-12-12 against nixpkgs 5845f988; regenerate the entry list with `vulnix -W vulnix-whitelist.toml ./result`.
+# Every entry expires on its `until` date: an expired entry stops matching, so the advisory reappears and the triage must be repeated.
+
+["binutils-2.46"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2025-69649", "CVE-2025-69650", "CVE-2025-69651", "CVE-2025-69652", "CVE-2026-6846" ]
+
+["binutils-2.47"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2026-90801", "CVE-2026-90802", "CVE-2026-90803", "CVE-2026-90804", "CVE-2026-90828", "CVE-2026-90829", "CVE-2026-90830", "CVE-2026-90831", "CVE-2026-91779", "CVE-2026-91780", "CVE-2026-91781", "CVE-2026-91782" ]
+
+["bison-3.8.2"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2026-56389", "CVE-2026-56390" ]
+
+["brotli-1.2.1"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = "CVE-2026-111497"
+
+["cargo-1.99.1"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2026-14363", "CVE-2026-39837", "CVE-2026-39839", "CVE-2026-39840", "CVE-2026-39841", "CVE-2026-58519", "CVE-2026-58521" ]
+
+["dash-0.5.13.6"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = "CVE-2024-21485"
+
+["gcc-10.4.0"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = "CVE-2023-4039"
+
+["gcc-16.2.0"]
+until = 2027-03-15
+comment = "runtime (the gcc derivation's libgcc/lib outputs, linked only for libgcc_s.so.1): disputed aarch64-only stack-protector issue in code for C VLAs or alloca; this crate has no C code and builds for x86_64-linux"
+cve = "CVE-2023-4039"
+
+["gcc-16.2.0-src"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = "CVE-2023-4039"
+
+["gcc-4.6.4"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2021-37322", "CVE-2023-4039" ]
+
+["glibc-2.44"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2026-5435", "CVE-2026-6238" ]
+
+["glibc-2.44-57"]
+until = 2027-03-15
+comment = "runtime (libc.so.6): both CVEs sit in deprecated DNS debug printers (ns_printrr*, fp_nquery) that the binary does not reference; the fix is an upstream glibc update"
+cve = [ "CVE-2026-5435", "CVE-2026-6238" ]
+
+["gzip-1.2.4"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2022-1271", "CVE-2026-41991", "CVE-2026-41992" ]
+
+["libssh2-1.11.1"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2025-15661", "CVE-2026-55199", "CVE-2026-55200", "CVE-2026-58050", "CVE-2026-58051", "CVE-2026-66032", "CVE-2026-66033", "CVE-2026-66034", "CVE-2026-66035", "CVE-2026-7598" ]
+
+["ninja-1.13.2"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = "CVE-2021-4336"
+
+["perl-5.42.3"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2026-13221", "CVE-2026-57432", "CVE-2026-8376" ]
+
+["python-3.14.6"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2024-49050", "CVE-2025-49714", "CVE-2026-0864", "CVE-2026-15308" ]
+
+["sqlite-3.54.0"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = "CVE-2026-119586"
+
+["tokio-1.54.1"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = "CVE-2024-27308"
+
+["unzip-6.0"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2021-4217", "CVE-2022-0529", "CVE-2022-0530" ]
+
+["zlib-1.4"]
+until = 2027-03-15
+comment = "build-time only (stdenv toolchain or vendored source); not in the shipped runtime closure"
+cve = [ "CVE-2023-6992", "CVE-2026-27820" ]
