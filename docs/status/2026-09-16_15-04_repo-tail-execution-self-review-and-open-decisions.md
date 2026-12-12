@@ -71,8 +71,10 @@ report: `2026-09-16_14-40_buildflow-triage-repo-tail-batch-and-alacritty-bug.md`
 3. **Suspend-hook test**: `--save-once` covered end-to-end against the
    fake; the live `sleep.target` oneshot leg is not exercised (systemctl
    blocked by CLI policy — user can run one suspend/resume cycle).
+   **→ routed to TODO_LIST Medium Impact, the "Live-desktop proof" row**
 4. **wezterm carrier**: script support shipped; binary not installed here,
    so that profile remains doc-verified only.
+   **→ routed to TODO_LIST Low Impact, the "Wezterm real-binary carrier soak" row**
 5. ~~**`/tmp/nsm-soak/` curation**: fixtures already extracted into the repo;
    raw logs still there pending deploy acceptance (intentional).~~ Done — the directory no longer exists (observed 2026-09-26); durable fixtures live in `src/testdata/`.
 
@@ -83,8 +85,10 @@ report: `2026-09-16_14-40_buildflow-triage-repo-tail-batch-and-alacritty-bug.md`
 2. ~~**SystemNix re-pin + service restart** — user-side; see d6 for why this
    is the burning item.~~ Done — re-pinned; the deployed service runs 0.6.2 with a fresh `session.json` (observed 2026-09-26).
 3. **Terminal close-after-exit knob** — ROADMAP Q5, awaiting decision.
+   **→ routed to ROADMAP Open Questions Q5, the "Terminal-restore UX" question**
 4. `nix flake check --all-systems` (aarch64), coverage reporting in CI,
    config hot-reload — ROADMAP raw ideas, untouched.
+   **→ routed to ROADMAP (raw ideas: the --all-systems flake check in CI, coverage reporting, config hot-reload)**
 
 ## d) TOTALLY FUCKED UP (honest ledger)
 
