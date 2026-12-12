@@ -90,56 +90,56 @@
 
 ## f) NEXT THINGS (prioritized; 32–50 are the new discoveries needing routing)
 
-~~1. Confirm full suite green post-re-apply (**done during this report: 102/102, 10.05s**) and re-run all gates (clippy, fmt, nix build, flake check)~~ done — 102 of 102 at report time; every later gate run was green too (150 passed on 2026-12-12)
-~~2. M24: `docs/example-session.json` (current v4 format with terminal state + legacy alias notes)~~ done — docs/example-session.json, at format v5 since 0.6.0
-~~3. M24/Q4: CHANGELOG entry for the version bump + resolve Q4 in ROADMAP~~ done — CHANGELOG.md [0.5.0] carries the version entry; ROADMAP Q4 reads RESOLVED
-~~4. M21: `maxRestoreWindows` NixOS module option + cliArgs wiring~~ done — maxRestoreWindows in module.nix
-~~5. M21: README options-asymmetry note (module mirrors 6 of 7; `dry-run`/`--restore`/`--save-only`/`--save-once`/`--config-file` stay CLI-only by design)~~ done — README options-asymmetry note (module.nix mirrors six of the seven tunables)
-~~6. M26: module.nix suspend unit (`sleep.target`, `ExecStart=... --save-once`)~~ done — saveOnSuspend and niri-session-manager-suspend.service in module.nix
-~~7. `nix fmt` + `nix flake check` after module changes~~ done — treefmt and statix run in nix flake check; CI runs nixfmt, deadnix and statix over the tracked .nix files
-~~8. M22: `--health-check` (socket ping, marker status, last-save age)~~ done — run_health_check in src/main.rs; health_check_fails_when_niri_is_unreachable and health_check_passes_with_a_live_niri
-~~9. M22: CI `--version` smoke step~~ done — the version-smoke step in checks.yml
-~~10. M22: CI badge in README~~ done — the Checks badge at the top of README.md
-~~11. M23: cargo-deny config + CI step~~ done — deny.toml and the cargo-deny step in checks.yml
+1. ~~Confirm full suite green post-re-apply (**done during this report: 102/102, 10.05s**) and re-run all gates (clippy, fmt, nix build, flake check)~~ done — 102 of 102 at report time; every later gate run was green too (150 passed on 2026-12-12)
+2. ~~M24: `docs/example-session.json` (current v4 format with terminal state + legacy alias notes)~~ done — docs/example-session.json, at format v5 since 0.6.0
+3. ~~M24/Q4: CHANGELOG entry for the version bump + resolve Q4 in ROADMAP~~ done — CHANGELOG.md [0.5.0] carries the version entry; ROADMAP Q4 reads RESOLVED
+4. ~~M21: `maxRestoreWindows` NixOS module option + cliArgs wiring~~ done — maxRestoreWindows in module.nix
+5. ~~M21: README options-asymmetry note (module mirrors 6 of 7; `dry-run`/`--restore`/`--save-only`/`--save-once`/`--config-file` stay CLI-only by design)~~ done — README options-asymmetry note (module.nix mirrors six of the seven tunables)
+6. ~~M26: module.nix suspend unit (`sleep.target`, `ExecStart=... --save-once`)~~ done — saveOnSuspend and niri-session-manager-suspend.service in module.nix
+7. ~~`nix fmt` + `nix flake check` after module changes~~ done — treefmt and statix run in nix flake check; CI runs nixfmt, deadnix and statix over the tracked .nix files
+8. ~~M22: `--health-check` (socket ping, marker status, last-save age)~~ done — run_health_check in src/main.rs; health_check_fails_when_niri_is_unreachable and health_check_passes_with_a_live_niri
+9. ~~M22: CI `--version` smoke step~~ done — the version-smoke step in checks.yml
+10. ~~M22: CI badge in README~~ done — the Checks badge at the top of README.md
+11. ~~M23: cargo-deny config + CI step~~ done — deny.toml and the cargo-deny step in checks.yml
 12. M23: docs-freshness CI job **→ routed to ROADMAP Open Questions Q9, the "Quality-tooling policy" question (the citations linter and markdownlint run in CI; the docs-gates battery does not)**
-~~13. M23: file:line citation linter for living docs~~ done — scripts/docs-citations.sh and its CI step
-~~14. M15: cargo audit run + advisory triage~~ done — cargo-audit is clean (127 crates, 2026-12-12)
-~~15. M15: dependency refresh report (proptest tree added zerocopy etc.)~~ **NOT-DO — no refresh report was written; cargo tree answers it on demand and the advisory gates run in CI and BuildFlow.**
-~~16. M25: CONTRIBUTING.md~~ done — CONTRIBUTING.md (ground rules, single sources of truth, releases, commit style)
-~~17. M25: annotate-evidence policy → AGENTS.md~~ done — CONTRIBUTING.md ground rule 8 (the docs-gates battery, per-cell annotation with a verdict); AGENTS.md carries the docs map
-~~18. M25: 🟡-status release checklist → AGENTS.md~~ done — the status rule is the FEATURES.md legend (never round up); the release steps are CONTRIBUTING.md "Releases"
-~~19. M25: commit-message policy → AGENTS.md~~ done — CONTRIBUTING.md "Commit style" (kept out of AGENTS.md on purpose)
-~~20. M25: 0.2.0 CHANGELOG section verification/cleanup~~ done — the CHANGELOG.md [0.2.0] section is two entries long and reads clean (checked 2026-12-12)
-~~21. M27: niri upstream overlap evaluation → ROADMAP non-goals~~ done — ROADMAP Non-goals: "Building features niri already provides", re-checked on major niri releases
-~~22. M29: `--export` (session + backups archive)~~ done — --export-to in src/config.rs; export_copies_session_and_backups
-~~23. M29: `--import` with validation~~ done — --import-from in src/config.rs; import_replaces_session_and_backs_up_current and import_refuses_invalid_session_data_and_keeps_live_file
-~~24. M29: restore burst benchmark + numbers~~ done — restore_burst_benchmark; docs/benchmarks/restore-burst.md (re-run 2026-09-15 and 2026-09-16)
-~~25. M30: crates.io publishability evaluation~~ done — ROADMAP Non-goals: "Publishing to crates.io" (evaluated 2026-09-04)
-~~26. M30: DMS session-display spike notes~~ done — ROADMAP Non-goals: the DMS integration entry (spiked 2026-09-04)
-~~27. M30: DOMAIN_LANGUAGE.md defer note → ROADMAP~~ done — ROADMAP Non-goals: the docs/DOMAIN_LANGUAGE.md entry (deferred 2026-09-04)
-~~28. Final: TODO_LIST — flip ~20 items DONE, route f.32–50~~ done — TODO_LIST.md was rebuilt on 2026-12-06 and pruned again on 2026-12-12
-~~29. Final: CHANGELOG `[Unreleased]` (0.5.0): idempotent restore, reactive saves, focus restore, output fallback, `--save-once`, throttle-skip, format v4, dedupe PID fix, clippy green, 39 new tests~~ done — CHANGELOG.md [0.5.0]
-~~30. Final: FEATURES.md status flips (idempotent restore 🟢, reactive saves 🟢, focus 🟢, atomic writes 🟢 with parent fsync; terminal flags stay 🟡 until M10)~~ done — FEATURES.md (every row re-verified 2026-12-12)
-~~31. Final: README — new flags, Behavior Notes (idempotent semantics, reactive saves, throttle-skip, format version note)~~ done — README.md: flags and Behavior Notes
-~~32. Final: AGENTS.md — fake-IPC test protocol (`IPC_ENV_LOCK`), M24 decision, test counts, lost-edit lesson, module map~~ done — AGENTS.md Architecture and Testing sections (the fake-IPC protocol and IPC_ENV_LOCK)
-~~33. Final: ROADMAP — resolve Q1/Q2/Q4; add new raw ideas~~ done — ROADMAP Open Questions 1, 2 and 4 read RESOLVED
-~~34. Decide + cut the next release (0.5.0?) — needs your call, see g.1~~ done — released as v0.5.0 on 2026-09-15 (tag on origin); the crate is at 0.6.2 since 2026-09-16
-~~35. M10: terminal flag verification vs real docs~~ done — profiles doc-verified 2026-09-04; ghostty, kitty, foot and alacritty have live carrier restores since 2026-09-16 (wezterm is a blocked TODO row)
-~~36. `drive_event_driven_saves` abort path leaks the blocking reader until connection close (benign at shutdown; consider socket read-timeout for graceful join)~~ done — 0.5.0: EventConnection owns the socket and a shutdown handle; shutdown_signal_unblocks_the_parked_event_reader
-~~37. Reconnect backoff: replace fixed 1s with capped exponential~~ done — next_reconnect_delay in src/save.rs (1s doubling to a 30s cap, reset by a healthy stream)
-~~38. Test the polling-fallback branch (needs injectable interval, or accept a 60s test)~~ done — polling_fallback_saves_when_event_stream_refused_then_recovers (injectable interval)
+13. ~~M23: file:line citation linter for living docs~~ done — scripts/docs-citations.sh and its CI step
+14. ~~M15: cargo audit run + advisory triage~~ done — cargo-audit is clean (127 crates, 2026-12-12)
+15. ~~M15: dependency refresh report (proptest tree added zerocopy etc.)~~ **NOT-DO — no refresh report was written; cargo tree answers it on demand and the advisory gates run in CI and BuildFlow.**
+16. ~~M25: CONTRIBUTING.md~~ done — CONTRIBUTING.md (ground rules, single sources of truth, releases, commit style)
+17. ~~M25: annotate-evidence policy → AGENTS.md~~ done — CONTRIBUTING.md ground rule 8 (the docs-gates battery, per-cell annotation with a verdict); AGENTS.md carries the docs map
+18. ~~M25: 🟡-status release checklist → AGENTS.md~~ done — the status rule is the FEATURES.md legend (never round up); the release steps are CONTRIBUTING.md "Releases"
+19. ~~M25: commit-message policy → AGENTS.md~~ done — CONTRIBUTING.md "Commit style" (kept out of AGENTS.md on purpose)
+20. ~~M25: 0.2.0 CHANGELOG section verification/cleanup~~ done — the CHANGELOG.md [0.2.0] section is two entries long and reads clean (checked 2026-12-12)
+21. ~~M27: niri upstream overlap evaluation → ROADMAP non-goals~~ done — ROADMAP Non-goals: "Building features niri already provides", re-checked on major niri releases
+22. ~~M29: `--export` (session + backups archive)~~ done — --export-to in src/config.rs; export_copies_session_and_backups
+23. ~~M29: `--import` with validation~~ done — --import-from in src/config.rs; import_replaces_session_and_backs_up_current and import_refuses_invalid_session_data_and_keeps_live_file
+24. ~~M29: restore burst benchmark + numbers~~ done — restore_burst_benchmark; docs/benchmarks/restore-burst.md (re-run 2026-09-15 and 2026-09-16)
+25. ~~M30: crates.io publishability evaluation~~ done — ROADMAP Non-goals: "Publishing to crates.io" (evaluated 2026-09-04)
+26. ~~M30: DMS session-display spike notes~~ done — ROADMAP Non-goals: the DMS integration entry (spiked 2026-09-04)
+27. ~~M30: DOMAIN_LANGUAGE.md defer note → ROADMAP~~ done — ROADMAP Non-goals: the docs/DOMAIN_LANGUAGE.md entry (deferred 2026-09-04)
+28. ~~Final: TODO_LIST — flip ~20 items DONE, route f.32–50~~ done — TODO_LIST.md was rebuilt on 2026-12-06 and pruned again on 2026-12-12
+29. ~~Final: CHANGELOG `[Unreleased]` (0.5.0): idempotent restore, reactive saves, focus restore, output fallback, `--save-once`, throttle-skip, format v4, dedupe PID fix, clippy green, 39 new tests~~ done — CHANGELOG.md [0.5.0]
+30. ~~Final: FEATURES.md status flips (idempotent restore 🟢, reactive saves 🟢, focus 🟢, atomic writes 🟢 with parent fsync; terminal flags stay 🟡 until M10)~~ done — FEATURES.md (every row re-verified 2026-12-12)
+31. ~~Final: README — new flags, Behavior Notes (idempotent semantics, reactive saves, throttle-skip, format version note)~~ done — README.md: flags and Behavior Notes
+32. ~~Final: AGENTS.md — fake-IPC test protocol (`IPC_ENV_LOCK`), M24 decision, test counts, lost-edit lesson, module map~~ done — AGENTS.md Architecture and Testing sections (the fake-IPC protocol and IPC_ENV_LOCK)
+33. ~~Final: ROADMAP — resolve Q1/Q2/Q4; add new raw ideas~~ done — ROADMAP Open Questions 1, 2 and 4 read RESOLVED
+34. ~~Decide + cut the next release (0.5.0?) — needs your call, see g.1~~ done — released as v0.5.0 on 2026-09-15 (tag on origin); the crate is at 0.6.2 since 2026-09-16
+35. ~~M10: terminal flag verification vs real docs~~ done — profiles doc-verified 2026-09-04; ghostty, kitty, foot and alacritty have live carrier restores since 2026-09-16 (wezterm is a blocked TODO row)
+36. ~~`drive_event_driven_saves` abort path leaks the blocking reader until connection close (benign at shutdown; consider socket read-timeout for graceful join)~~ done — 0.5.0: EventConnection owns the socket and a shutdown handle; shutdown_signal_unblocks_the_parked_event_reader
+37. ~~Reconnect backoff: replace fixed 1s with capped exponential~~ done — next_reconnect_delay in src/save.rs (1s doubling to a 30s cap, reset by a healthy stream)
+38. ~~Test the polling-fallback branch (needs injectable interval, or accept a 60s test)~~ done — polling_fallback_saves_when_event_stream_refused_then_recovers (injectable interval)
 39. Injectable tick durations for the harness (suite time budget) **→ routed to ROADMAP Theme 4, the "Suite diet" idea**
-~~40. Harness test: same-app spawn ORDER (strict sequence assertion now possible post-M5)~~ **NOT-DO — arrival-order assertions are banned in AGENTS.md Testing; same_app_spawns_are_strictly_sequential_while_apps_overlap proves serialization without order coupling.**
-~~41. Harness test: `--save-once` writes and exits~~ done — save_once_captures_the_live_state_and_exits
-~~42. Harness test: `--save-only` skips boot restore~~ done — save_only_skips_boot_restore_and_runs_the_save_loop
-~~43. Harness test: window closed between restores → re-restore respawns exactly it on its workspace~~ done — window_closed_between_restores_respawns_exactly_it_on_its_workspace and re_restore_spawns_only_the_missing_windows
+40. ~~Harness test: same-app spawn ORDER (strict sequence assertion now possible post-M5)~~ **NOT-DO — arrival-order assertions are banned in AGENTS.md Testing; same_app_spawns_are_strictly_sequential_while_apps_overlap proves serialization without order coupling.**
+41. ~~Harness test: `--save-once` writes and exits~~ done — save_once_captures_the_live_state_and_exits
+42. ~~Harness test: `--save-only` skips boot restore~~ done — save_only_skips_boot_restore_and_runs_the_save_loop
+43. ~~Harness test: window closed between restores → re-restore respawns exactly it on its workspace~~ done — window_closed_between_restores_respawns_exactly_it_on_its_workspace and re_restore_spawns_only_the_missing_windows
 44. Test: `--restore` exits without the save loop **→ routed to TODO_LIST Medium Impact, the "Save-loop test gaps" row (process exit codes for --restore and --health-check)**
-~~45. Docs: document the `NIRI_SOCKET` fake-socket test approach for contributors~~ done — AGENTS.md Testing section (IPC_ENV_LOCK, FakeNiri::env) and CONTRIBUTING.md ground rules 1 and 7
-~~46. CI: `cargo clippy -- -D warnings` explicitly~~ done — CI runs cargo clippy --locked --all-features --all-targets in both jobs; the pedantic and nursery denies come from [lints.clippy] in Cargo.toml
-~~47. CI: cargo build cache for speed~~ done — Swatinem/rust-cache in both jobs of checks.yml
-~~48. CHANGELOG: consider folding the 0.4.1 docs entries into cleaner phrasing~~ **Won't implement — CHANGELOG.md is append-only, so the 0.4.1 entries stand as written.**
-~~49. Consider splitting `main.rs` (types/restore/save/cli modules) — it is now ~2400 lines~~ done — module split shipped in 0.6.0 (src/config.rs, ipc.rs, session.rs, terminal.rs, restore.rs, save.rs)
-~~50. AGENTS.md: record "no piped background test runs" and "verify-after-write" as standing rules~~ done — AGENTS.md session rules: "Verify-after-write, always." and "Never pipe test output through grep in background shells"
+45. ~~Docs: document the `NIRI_SOCKET` fake-socket test approach for contributors~~ done — AGENTS.md Testing section (IPC_ENV_LOCK, FakeNiri::env) and CONTRIBUTING.md ground rules 1 and 7
+46. ~~CI: `cargo clippy -- -D warnings` explicitly~~ done — CI runs cargo clippy --locked --all-features --all-targets in both jobs; the pedantic and nursery denies come from [lints.clippy] in Cargo.toml
+47. ~~CI: cargo build cache for speed~~ done — Swatinem/rust-cache in both jobs of checks.yml
+48. ~~CHANGELOG: consider folding the 0.4.1 docs entries into cleaner phrasing~~ **Won't implement — CHANGELOG.md is append-only, so the 0.4.1 entries stand as written.**
+49. ~~Consider splitting `main.rs` (types/restore/save/cli modules) — it is now ~2400 lines~~ done — module split shipped in 0.6.0 (src/config.rs, ipc.rs, session.rs, terminal.rs, restore.rs, save.rs)
+50. ~~AGENTS.md: record "no piped background test runs" and "verify-after-write" as standing rules~~ done — AGENTS.md session rules: "Verify-after-write, always." and "Never pipe test output through grep in background shells"
 
 ## g) QUESTIONS I cannot answer myself
 

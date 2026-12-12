@@ -89,39 +89,39 @@
 
 **Blocked on you (1–3):**
 
-~~1. Tag + push **0.5.0** (CHANGELOG `[Unreleased]` is ready) — then watch the full CI run on GitHub for the first time.~~ done — tag v0.5.0 is on origin (pushed 2026-09-15); the first full CI run was observed green that day (run 34990898129)
+1. ~~Tag + push **0.5.0** (CHANGELOG `[Unreleased]` is ready) — then watch the full CI run on GitHub for the first time.~~ done — tag v0.5.0 is on origin (pushed 2026-09-15); the first full CI run was observed green that day (run 34990898129)
 2. Answer **Q3**: which terminals are your daily drivers (kitty/foot/wezterm/ghostty/alacritty)? Those become must-not-regress. **→ routed to ROADMAP Open Questions Q3, the "Terminal ground truth" question**
 3. Green-light a **real-hardware soak test** on your daily machine (reactive saves, idempotent re-restore, suspend hook firing). **→ routed to TODO_LIST Medium Impact, the "Live-desktop proof" row (reactive saves and the idempotent re-restore passed the 2026-09-16 soak; the suspend hook leg is the open one)**
 
 **Verification debt (4–10):**
-~~4. Run `nix run nixpkgs#cargo-deny -- check` locally; tune `deny.toml` license allow-list to the real dep tree.~~ done — cargo-deny is green in the devshell and in CI; the allowlist was trimmed to the licenses in the tree on 2026-12-06
-~~5. Add a serde contract test: `docs/example-session.json` must parse into `SessionData` (fail CI if the example drifts).~~ done — example_session_doc_deserializes parses the example into the session model
+4. ~~Run `nix run nixpkgs#cargo-deny -- check` locally; tune `deny.toml` license allow-list to the real dep tree.~~ done — cargo-deny is green in the devshell and in CI; the allowlist was trimmed to the licenses in the tree on 2026-12-06
+5. ~~Add a serde contract test: `docs/example-session.json` must parse into `SessionData` (fail CI if the example drifts).~~ done — example_session_doc_deserializes parses the example into the session model
 6. `systemd-analyze verify` the two generated units; better: an `nixosTests`-style VM smoke of the module. **→ routed to ROADMAP Theme 4, the "NixOS module VM test" idea (the real-hardware leg sits in TODO_LIST, the Live-desktop proof row)**
-~~7. Reword the FEATURES atomic-write claim (fsync is implemented, not directly tested) — docs honesty.~~ done — FEATURES.md says the rename survives power loss and is tested (atomic_write_survives_and_syncs_parent_directory)
-~~8. Add `CONTRIBUTING.md` to `scripts/docs-citations.sh`'s checked set.~~ done — scripts/docs-citations.sh checks CONTRIBUTING.md (2026-12-12)
-~~9. Verify the README CI badge renders on the live repo after push.~~ done — the badge is live and Checks runs are observed on GitHub (first green run 34990898129 on 2026-09-15)
-~~10. Record cargo-audit + cargo-deny as a pre-release checklist step in CONTRIBUTING.~~ done — CONTRIBUTING.md "Releases" step 3 runs cargo deny check; cargo-audit runs in BuildFlow and the devshell
+7. ~~Reword the FEATURES atomic-write claim (fsync is implemented, not directly tested) — docs honesty.~~ done — FEATURES.md says the rename survives power loss and is tested (atomic_write_survives_and_syncs_parent_directory)
+8. ~~Add `CONTRIBUTING.md` to `scripts/docs-citations.sh`'s checked set.~~ done — scripts/docs-citations.sh checks CONTRIBUTING.md (2026-12-12)
+9. ~~Verify the README CI badge renders on the live repo after push.~~ done — the badge is live and Checks runs are observed on GitHub (first green run 34990898129 on 2026-09-15)
+10. ~~Record cargo-audit + cargo-deny as a pre-release checklist step in CONTRIBUTING.~~ done — CONTRIBUTING.md "Releases" step 3 runs cargo deny check; cargo-audit runs in BuildFlow and the devshell
 
 **Test gaps, high value (11–18):**
-~~11. Same-app spawn **order** assertion in the harness (strict sequence, distinct from non-overlap).~~ **NOT-DO — arrival-order assertions are banned in AGENTS.md Testing; same_app_spawns_are_strictly_sequential_while_apps_overlap proves serialization without order coupling.**
-~~12. Harness test: window closed between restores → re-restore respawns exactly that window on its workspace.~~ done — window_closed_between_restores_respawns_exactly_it_on_its_workspace
-~~13. Harness test: `--save-only` skips the boot restore end-to-end.~~ done — save_only_skips_boot_restore_and_runs_the_save_loop
-~~14. Make the save loop's polling-fallback branch testable (injectable interval) + test it.~~ done — polling_fallback_saves_when_event_stream_refused_then_recovers
+11. ~~Same-app spawn **order** assertion in the harness (strict sequence, distinct from non-overlap).~~ **NOT-DO — arrival-order assertions are banned in AGENTS.md Testing; same_app_spawns_are_strictly_sequential_while_apps_overlap proves serialization without order coupling.**
+12. ~~Harness test: window closed between restores → re-restore respawns exactly that window on its workspace.~~ done — window_closed_between_restores_respawns_exactly_it_on_its_workspace
+13. ~~Harness test: `--save-only` skips the boot restore end-to-end.~~ done — save_only_skips_boot_restore_and_runs_the_save_loop
+14. ~~Make the save loop's polling-fallback branch testable (injectable interval) + test it.~~ done — polling_fallback_saves_when_event_stream_refused_then_recovers
 15. Health-check exit-code contract: process exit 0/non-zero, not just `Result` (test the `main` path). **→ routed to TODO_LIST Medium Impact, the "Save-loop test gaps" row**
-~~16. Unchanged-save throttle: assert **no new `.bak` appears** when capture is byte-identical (rotation-skip specifically).~~ done — unchanged_layout_skips_backup_and_write
+16. ~~Unchanged-save throttle: assert **no new `.bak` appears** when capture is byte-identical (rotation-skip specifically).~~ done — unchanged_layout_skips_backup_and_write
 17. Property test: export→import round-trip preserves windows exactly. **→ routed to TODO_LIST Medium Impact, the "Save-loop test gaps" row (the export-to-import round trip)**
 18. Add the ignored benchmark to a nightly/manual CI job with a loose regression threshold. **→ routed to ROADMAP Theme 4, the "Benchmark CI job" idea**
 
 **Reliability / code health (19–27):**
-~~19. Graceful event-reader shutdown (read timeout or join-with-timeout in `drive_event_driven_saves`).~~ done — 0.5.0: EventConnection owns the socket and a shutdown handle; shutdown_signal_unblocks_the_parked_event_reader
-~~20. Capped exponential backoff for event-stream reconnects.~~ done — next_reconnect_delay in src/save.rs (1s doubling to a 30s cap)
-~~21. Split `src/main.rs` (~3400 lines) into modules: `session.rs` (types+serde), `restore.rs`, `save.rs`, `cli.rs`, keeping tests with code.~~ done — module split shipped in 0.6.0
-~~22. Watch niri upstream for window-geometry IPC (reopen size capture the day it lands).~~ **Superseded — the ROADMAP Theme 1 idea "Watch niri upstream IPC for window-position application support"; layout capture shipped in format v5.**
+19. ~~Graceful event-reader shutdown (read timeout or join-with-timeout in `drive_event_driven_saves`).~~ done — 0.5.0: EventConnection owns the socket and a shutdown handle; shutdown_signal_unblocks_the_parked_event_reader
+20. ~~Capped exponential backoff for event-stream reconnects.~~ done — next_reconnect_delay in src/save.rs (1s doubling to a 30s cap)
+21. ~~Split `src/main.rs` (~3400 lines) into modules: `session.rs` (types+serde), `restore.rs`, `save.rs`, `cli.rs`, keeping tests with code.~~ done — module split shipped in 0.6.0
+22. ~~Watch niri upstream for window-geometry IPC (reopen size capture the day it lands).~~ **Superseded — the ROADMAP Theme 1 idea "Watch niri upstream IPC for window-position application support"; layout capture shipped in format v5.**
 23. Duplicate-window dedup on save. **→ routed to ROADMAP Theme 1, the "Duplicate-window dedup on save" idea**
-~~24. Handle `WindowLayoutsChanged` granularity: skip saves when only _layouts_ changed but window set/workspaces didn't (may cut saves further).~~ **NOT-DO — since format v5 captures per-window layout, WindowLayoutsChanged is a real save trigger (src/save.rs); skipping it would lose layout updates.**
-~~25. Decide + document import backup-carryover semantics explicitly (see d.4), and mirror it in `--help` text.~~ done — the --import-from help text documents the backup of the current session; import_replaces_session_and_backs_up_current pins it
+24. ~~Handle `WindowLayoutsChanged` granularity: skip saves when only _layouts_ changed but window set/workspaces didn't (may cut saves further).~~ **NOT-DO — since format v5 captures per-window layout, WindowLayoutsChanged is a real save trigger (src/save.rs); skipping it would lose layout updates.**
+25. ~~Decide + document import backup-carryover semantics explicitly (see d.4), and mirror it in `--help` text.~~ done — the --import-from help text documents the backup of the current session; import_replaces_session_and_backs_up_current pins it
 26. Suspend hook: verify NIRI_SOCKET is in the user manager at sleep time; document or import it in the unit (`EnvironmentFile` or `ExecStartPre` guard). **→ routed to TODO_LIST Medium Impact, the "Live-desktop proof" row**
-~~27. Consider `OOMScoreAdjust`/`TimeoutStartSec` review of the suspend unit after real-hardware run.~~ done — module.nix sets TimeoutStartSec = 15s and OOMScoreAdjust = -500 on the suspend unit
+27. ~~Consider `OOMScoreAdjust`/`TimeoutStartSec` review of the suspend unit after real-hardware run.~~ done — module.nix sets TimeoutStartSec = 15s and OOMScoreAdjust = -500 on the suspend unit
 
 **Operability (28–35):**
 28. systemd `Type=notify` with `sd_notify` readiness. **→ routed to ROADMAP Theme 3, the "systemd notify readiness" idea**
@@ -134,23 +134,23 @@
 35. Per-app restore delay tuning (`app_mappings`-level spawn pacing). **→ routed to ROADMAP Theme 1, the "Per-app restore delay tuning" idea**
 
 **Packaging / CI breadth (36–43):**
-~~36. CI cargo build cache (Swatinem/rust-cache or nix magic-cache already present for nix — add for cargo).~~ done — Swatinem/rust-cache in both jobs of checks.yml
+36. ~~CI cargo build cache (Swatinem/rust-cache or nix magic-cache already present for nix — add for cargo).~~ done — Swatinem/rust-cache in both jobs of checks.yml
 37. macOS build-only CI job (proc module is linux-gated; proves portability). **→ routed to ROADMAP Theme 1, the "Cross-platform CI job" idea**
 38. `nix flake check --all-systems` (aarch64-darwin/linux eval). **→ routed to ROADMAP Theme 4, the "All-systems flake check in CI" idea**
 39. Coverage reporting (cargo-llvm-cov) in CI. **→ routed to ROADMAP Theme 4, the "Coverage reporting in CI" idea**
-~~40. MSRV check job (stable Rust floor guarantee documented in AGENTS — enforce it).~~ done — the stable job in checks.yml has built, formatted, linted and tested on current stable Rust since 2026-12-07; no rust-version is declared, so current stable is the enforced floor
+40. ~~MSRV check job (stable Rust floor guarantee documented in AGENTS — enforce it).~~ done — the stable job in checks.yml has built, formatted, linted and tested on current stable Rust since 2026-12-07; no rust-version is declared, so current stable is the enforced floor
 41. Release workflow: on tag, build and attach binary artifacts. **→ routed to ROADMAP Theme 4, the "Release workflow" idea**
-~~42. Renovate/dependabot for Cargo.toml + actions pins (actions are SHA-pinned already).~~ done — .github/dependabot.yml covers github-actions and cargo, weekly
-~~43. Add the benchmark invocation to CONTRIBUTING's release checklist.~~ done — CONTRIBUTING.md "Releases" step 4; the benchmark command is in the AGENTS.md commands block
+42. ~~Renovate/dependabot for Cargo.toml + actions pins (actions are SHA-pinned already).~~ done — .github/dependabot.yml covers github-actions and cargo, weekly
+43. ~~Add the benchmark invocation to CONTRIBUTING's release checklist.~~ done — CONTRIBUTING.md "Releases" step 4; the benchmark command is in the AGENTS.md commands block
 
 **Docs / small wins (44–50):**
-~~44. README: document that the suspend hook saves _once_ and the shutdown final-save dedupes via throttling (no double backup churn).~~ done — README "Save on suspend" states that an unchanged layout writes nothing and rotates no backup (2026-12-12)
-~~45. ROADMAP: convert resolved non-goals into a "re-evaluate on" cadence (niri major releases).~~ done — ROADMAP Non-goals: re-check on major niri releases
-~~46. AGENTS: add the phantom-edit lesson as a hard rule ("multi-line edits via verified script only").~~ done — AGENTS.md session rule "Verify-after-write, always."
-~~47. Add `docs/planning` + status reports to the docs map in AGENTS (partially there; make it exhaustive).~~ done — AGENTS.md "Docs map" names docs/planning and the status reports
+44. ~~README: document that the suspend hook saves _once_ and the shutdown final-save dedupes via throttling (no double backup churn).~~ done — README "Save on suspend" states that an unchanged layout writes nothing and rotates no backup (2026-12-12)
+45. ~~ROADMAP: convert resolved non-goals into a "re-evaluate on" cadence (niri major releases).~~ done — ROADMAP Non-goals: re-check on major niri releases
+46. ~~AGENTS: add the phantom-edit lesson as a hard rule ("multi-line edits via verified script only").~~ done — AGENTS.md session rule "Verify-after-write, always."
+47. ~~Add `docs/planning` + status reports to the docs map in AGENTS (partially there; make it exhaustive).~~ done — AGENTS.md "Docs map" names docs/planning and the status reports
 48. JSON Schema export for session files (`--schema` flag or generated file) for external tooling. **→ routed to ROADMAP Theme 3, the "JSON Schema for the session file" idea**
 49. Consider `cargo-machete`/`cargo udeps` in CI for unused deps. **→ routed to ROADMAP Theme 4, the "Unused-dependency lint in CI" idea**
-~~50. Sweep the 2 known stale rust-analyzer warnings by restarting RA once — confirm they stay gone (cargo says clean; RA cache is the liar).~~ done — AGENTS.md session rule: stale rust-analyzer diagnostics are cache lies; trust cargo build
+50. ~~Sweep the 2 known stale rust-analyzer warnings by restarting RA once — confirm they stay gone (cargo says clean; RA cache is the liar).~~ done — AGENTS.md session rule: stale rust-analyzer diagnostics are cache lies; trust cargo build
 
 ## g) QUESTIONS ONLY YOU CAN ANSWER
 
