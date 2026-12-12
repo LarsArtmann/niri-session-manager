@@ -17,7 +17,7 @@
 ## Session at a glance
 
 | Metric                                                                                                                                                                | Value                                                                              |
-| -------------------------------------                                                                                                                                 | ------------------------------------------------------------------------------     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | ~~Verification-debt items paid~~ done — section-f items of the 09-15 module-split report are struck inline; default.nix source filter keeps docs/example-session.json | ~~10 of 10 from the 09:47 report (f1–f10) + f39 + f49~~                            |
 | ~~Focus-race pre-existence~~ done — the focus race is closed by the single final focus pass in src/restore.rs                                                         | ~~PROVEN (was "plausible, unverified"): 8/20 release + 7/20 debug probe failures~~ |
 | ~~New tests~~ done — `example_session_doc_deserializes` guards the example; `zero_retry_delay_retries_immediately_after_a_failed_spawn`                               | ~~2 (example-session guard, zero-delay retry e2e) → suite 120 (+1 ignored)~~       |
@@ -138,7 +138,7 @@
 ### 12. Final verification, on the final tree
 
 | Gate                                                                                                 | Result                                       |
-| --------------------------------                                                                     | ----------------------------------------     |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | ~~`cargo fmt --all -- --check`~~ done — CI Rustfmt step enforces the format check                    | ~~clean~~                                    |
 | ~~`cargo clippy --all-features`~~ done — CI clippy step runs `--locked --all-features --all-targets` | ~~0 errors, 0 warnings (CI form)~~           |
 | ~~`cargo test` ×3~~ done — suite green: 150 passed plus one ignored benchmark (2026-12-12)           | ~~120 passed, 1 ignored, 0 failed, each~~    |
@@ -299,25 +299,25 @@ most were routed to ROADMAP in the harvest and are listed here for completeness,
 commitments. **HARVEST of this list is pending your go-ahead (you said WAIT).**
 
 ~~1. **Decide the focus-race fix**: implement the final focus pass after all spawns settle,~~ done — final focus pass shipped in 0.6.0 (`spawn_windows`, `SpawnOutcome` in src/restore.rs); `focus_is_restored_for_the_saved_focused_window`
-   or document-and-accept the proven race until the soak test. (TODO row exists, evidence
-   now empirical — 35–40% order-flip rate pre-change.)
+or document-and-accept the proven race until the soak test. (TODO row exists, evidence
+now empirical — 35–40% order-flip rate pre-change.)
 ~~2. **Soak test on real hardware** — the High-impact row; format decision needed first~~ done — `scripts/soak-test.sh` ran green end-to-end on 2026-09-16 (A 18/18, B 8/8, C 12/12)
-   (see g2). TODO row exists.
+(see g2). TODO row exists.
 ~~3. **Push v0.5.0 + notify SystemNix** — blocked on you. TODO row exists.~~ done — tags v0.5.0, v0.6.0 and v0.6.2 are on origin (git ls-remote, 2026-12-12)
 4. **Terminal ground truth (Q3)** — blocked on you. TODO row exists. **→ routed to ROADMAP Open Questions Q3 (terminal ground truth)**
 5. **Authorize explicit per-task commits** (g) so future changesets are independently **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
-   reviewable; the daemon entangled 6 more commits this round.
+reviewable; the daemon entangled 6 more commits this round.
 ~~6. **HARVEST this report's (f)** into TODO_LIST/ROADMAP once you authorize continued work.~~ done — harvested: the open rows live in TODO_LIST and ROADMAP Themes 1 to 4; done rows struck inline in this report
 7. **AGENTS: ban wall-clock assertions in concurrency tests** (this round's d2 lesson). **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy)**
 ~~8. **AGENTS/tests: rule for path-reading tests — check the Nix source filter in the same~~ done — recorded as the tracked-files rule in AGENTS.md (untracked sources break `nix build`, not cargo); source filter in default.nix
-   change** (this round's d3 lesson).
+change** (this round's d3 lesson).
 ~~9. **CI: assert the test count** so a refactor cannot silently drop tests + record the~~ done — CI asserts the count against `scripts/expected-test-count.sh`; AGENTS.md records the suite's duration (about 40 s)
-   ~16s timing budget. (TODO row exists; the module split proved the risk.)
+~16s timing budget. (TODO row exists; the module split proved the risk.)
 ~~10. **Implement `--health-check` geometry coverage** ("N of M windows carry layout") so~~ done — `session_file_summary` in src/main.rs reports layout coverage; test `session_file_summary_reports_count_layout_coverage_and_age`
-    captured v5 data stops being write-only. (TODO row exists.)
+captured v5 data stops being write-only. (TODO row exists.)
 ~~11. **Restore/save hardening tests batch**: unknown-future-keys load, corrupt-backup +~~ done — four tests: unknown future keys, corrupt backup versus valid session, unreadable boot id, CI dry-run smoke
-    valid-session interplay, marker pruning when `boot_id` is unreadable, `--dry-run`
-    exit-code smoke in CI. (TODO row exists.)
+valid-session interplay, marker pruning when `boot_id` is unreadable, `--dry-run`
+exit-code smoke in CI. (TODO row exists.)
 ~~12. **Stale-marker pruning when the session file vanishes.** (TODO row exists.)~~ done — `should_restore_on_boot` prunes the marker; `vanishing_session_file_prunes_this_boots_marker`
 ~~13. Strengthen the example-session guard to byte-identical round-trip. (New this round.)~~ done — the guard now round-trips the example through the session model and asserts equality (`example_session_doc_deserializes`)
 ~~14. Release flow: decide 0.5.1 vs 0.6.0 for `[Unreleased]`, bump Cargo.toml. (TODO row exists.)~~ done — resolved as v0.6.0 (tag on origin); Cargo.toml is at 0.6.2
@@ -328,7 +328,7 @@ commitments. **HARVEST of this list is pending your go-ahead (you said WAIT).**
 19. `nix flake check --all-systems` (aarch64). (ROADMAP.) **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
 20. macOS build-only CI job. (ROADMAP.) **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
 21. Apply captured geometry at restore — decide resize vs column-index navigation; gated **→ routed to TODO_LIST, the layout-geometry row**
-    on soak. (ROADMAP.)
+on soak. (ROADMAP.)
 22. Watch niri upstream IPC for window-position application support. (ROADMAP.) **→ routed to ROADMAP Theme 1 (watch niri upstream for window-position IPC)**
 23. Multi-monitor soak scenarios (output rename/reorder). (ROADMAP.) **→ routed to ROADMAP Theme 1 (multi-monitor soak scenarios)**
 24. Event-flood safety valve in the save loop. (ROADMAP.) **→ routed to ROADMAP Theme 2 (event-flood safety valve)**
@@ -354,10 +354,10 @@ commitments. **HARVEST of this list is pending your go-ahead (you said WAIT).**
 44. Duplicate-window dedup on save (distinct from single-instance dedup). (ROADMAP, pre-existing.) **→ routed to ROADMAP Theme 1 (duplicate-window dedup on save)**
 45. Output matching by EDID/position (blocked: niri IPC exposes no output positions). (ROADMAP.) **→ routed to ROADMAP Theme 1 (output matching by EDID or position)**
 ~~46. Re-run the benchmark at the next behavioral change to the restore path (standing rule~~ done — standing rule in docs/benchmarks/restore-burst.md and the CONTRIBUTING release steps; re-runs recorded 2026-09-15 and 2026-09-16
-    from restore-burst.md, not a new task).
+from restore-burst.md, not a new task).
 47. Re-check the niri non-goals on the next major niri release (standing ROADMAP rule). **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
 ~~48. Watch treefmt-nix upstream for the nixfmt wrapper rename (warning disappears upstream;~~ done — in-repo side done (`nixfmt.enable` in flake.nix); the remaining upstream deprecation warning is accepted in AGENTS Known Issues
-    no in-repo action).
+no in-repo action).
 ~~49. Consider dropping AGENTS' `~` module line-counts if they ever mislead a session.~~ done — AGENTS.md no longer carries per-module line counts
 ~~50. After items 1–12: re-run all gates and ANNOTATE this report with outcomes.~~ done — gates green and this report annotated in the 2026-12-12 docs-health pass
 

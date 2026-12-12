@@ -14,7 +14,7 @@
 ## Session at a glance
 
 | Metric                                                                                                                        | Value                                                                         |
-| --------------------------                                                                                                    | -------------------------------------------------------------------------     |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | ~~TODO items executed~~ done — retry backoff, format v5, v4 compatibility and event relevance all landed (src/tests.rs)       | ~~4 of 4 actionable (2 Medium, 2 Low)~~                                       |
 | ~~Files touched~~ done — src/ holds ten .rs files; module.nix and docs/example-session.json exist                             | ~~10 Rust sources + 8 docs + Cargo.toml + module.nix + example-session.json~~ |
 | ~~Test suite~~ done — suite is 150 passed plus one ignored benchmark (2026-12-12)                                             | ~~118 passed + 1 ignored (was 114) — green on 4 separate full runs~~          |
@@ -113,7 +113,7 @@
 ### 7. Verification actually executed (green, on the final tree)
 
 | Gate                                                                                                                                   | Result                              |
-| ------------------------------------------                                                                                             | -------------------------------     |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | ~~`cargo test` ×4 (2 final, after flake fix)~~ done — suite is 150 passed plus one ignored benchmark (2026-12-12)                      | ~~118 passed, 1 ignored, 0 failed~~ |
 | ~~Focus test stress (13 runs)~~ done — `focus_is_restored_for_the_saved_focused_window` asserts the FocusWindow action is last         | ~~13/13 pass~~                      |
 | ~~`cargo clippy --all-features`~~ done — checks.yml runs `cargo clippy --locked --all-features --all-targets`                          | ~~0 errors, 0 warnings (CI form)~~  |
@@ -298,13 +298,13 @@ ones I would do first.
 ### Product work (real features / fixes)
 
 ~~11. **Soak-test harness**: scripted checklist or helper for real-hardware reactive-save~~ **Superseded — `scripts/soak-test.sh` (phases A, B and C).**
-    verification (blocked on your input for how it should run).
+verification (blocked on your input for how it should run).
 ~~12. **Final focus pass** after all spawns settle — fixes the logged focus-steal race. (Low)~~ done — single final focus pass after all spawns settle (`SpawnOutcome`, `spawn_windows` in src/restore.rs); CHANGELOG [0.6.0]
 13. **Apply captured v5 geometry at restore** — decide resize vs. column-index navigation first. **→ routed to TODO_LIST, the layout-geometry row**
-    (Medium, gated on soak)
+(Medium, gated on soak)
 14. **Terminal ground truth**: mark must-not-regress profiles. (blocked on your input) **→ routed to ROADMAP Open Questions Q3 (terminal ground truth)**
 ~~15. **`--retry-base-delay` rename** (or documented acceptance of the current name) before SystemNix~~ **Superseded — clap doc comments on `--retry-delay` in src/config.rs; the flag name is kept.**
-    pins behavior. (Low, consumer-visible)
+pins behavior. (Low, consumer-visible)
 ~~16. **Surface geometry coverage** in `--health-check` (e.g. "N of M windows carry layout"). (Low)~~ done — `session_file_summary` in src/main.rs reports layout coverage; test `session_file_summary_reports_count_layout_coverage_and_age`
 17. **`--migrate` command** to explicitly rewrite session files to the newest format. (Low–Medium) **→ routed to ROADMAP Theme 1 (`--migrate` command)**
 18. **Config hot-reload via inotify** (ROADMAP). (Medium) **→ routed to ROADMAP Theme 1 (config hot-reload via file watching)**
@@ -338,11 +338,11 @@ ones I would do first.
 46. **Consider a broader harness window-accessor** if more tests need identity lookups. (Low) **→ routed to ROADMAP Theme 4 (broader harness window accessor)**
 ~~47. **Suite timing budget** note/guard (~16s; sleeps are the failure mode). (Low)~~ done — AGENTS.md records the suite's duration (about 40 s)
 ~~48. **Test-count assertion in CI** (fail if tests are silently dropped by a refactor — the split~~ **Superseded — `scripts/expected-test-count.sh` (derived floor, no number to bump).**
-    proved this is a real risk: fn-diff was manual this time). (Low)
+proved this is a real risk: fn-diff was manual this time). (Low)
 49. ~~**HARVEST this report's list** into TODO_LIST/ROADMAP (skill-mandated; most of 18–47 are~~ done (executed 2026-09-15 — bounded items to TODO_LIST.md, ideas to ROADMAP.md, resolved items dropped)
-    ~~ROADMAP fuel, not commitments). (Low)~~
+~~ROADMAP fuel, not commitments). (Low)~~
 50. ~~**Re-run this report's gates after items 1–10** and annotate it (docs-health ANNOTATE mode)~~ done (gates re-run 2026-09-15 — 120 passed x3, clippy clean, fmt clean, nix build, nix flake check, docs-citations; annotated inline)
-    ~~rather than rewriting it. (Low)~~
+~~rather than rewriting it. (Low)~~
 
 ---
 
