@@ -23,27 +23,27 @@
 11. **`scripts/md-table-realign.py` created** — the display-width-aware markdown table realigner (East Asian Wide = 2 cols, variation selectors = 0) that the 15-04 report said belonged in `scripts/` before it rotted as a heredoc. Landed because 180+ strike edits broke MD060 pipe alignment in 7 files and a one-off would just rot again. The matching TODO row was removed in the same pass. Realigned 7 files; idempotent.
 12. **Harvest ledger** (dispositions for everything pulled forward this pass):
 
-| Source (report §item)                        | Disposition        | Destination / reason                                                      |
-| -------------------------------------------- | ------------------ | ------------------------------------------------------------------------- |
-| 15-04 f8/e2 soak end-of-run cleanup          | new row            | TODO_LIST Low (verified still open: no trap/EXIT in script)               |
-| 15-04 f9 table realigner → scripts/          | done in this pass  | `scripts/md-table-realign.py`; TODO row removed                           |
-| 15-04 f11 config-version hint                | new row            | TODO_LIST Low                                                             |
-| 15-04 f13 clap conflict tests                | new row            | TODO_LIST Low (verified: attrs exist, no tests)                           |
-| 15-04 f15 fixture-refresh procedure          | new row            | TODO_LIST Low                                                             |
-| 15-04 f18 actionlint CI step                 | new row            | TODO_LIST Low (verified absent)                                           |
-| 18-16 d2/f6 Node20 action pins               | new row (High)     | TODO_LIST High (verified pins unchanged; run annotations cited)           |
-| 18-16 c5/f11 stable-toolchain CI leg         | new row            | TODO_LIST Medium                                                          |
-| 18-16 f20 `--locked`                         | new row            | TODO_LIST Low (verified absent)                                           |
-| 18-16 f28 concurrency group                  | new row            | TODO_LIST Low (verified absent)                                           |
-| 18-16 f34 backoff-reset regression test      | new row            | TODO_LIST Low (verified: only the doubling/cap unit test exists)          |
-| 18-16 f33 full template-sync test            | new row            | TODO_LIST Low (only the Alacritty pins are asserted)                      |
-| 15-26 item 7 health-check layout-line test   | new row            | TODO_LIST Low (verified: line exists at `src/main.rs:129`, no field test) |
-| 15-26 f47 CHANGELOG compare-links            | new row            | TODO_LIST Low (verified absent)                                           |
-| 18-16 f36 module.nix 6-of-7 comment          | new row            | TODO_LIST Low (verified absent)                                           |
-| 18-16 f45 vulnix quarterly re-triage         | new row            | TODO_LIST Low                                                             |
-| 18-16 f12 rust-version comment               | done in this pass  | reworded in Cargo.toml                                                    |
-| 12-48 [Unreleased] canary fix unlogged       | done in this pass  | CHANGELOG `[Unreleased] → Fixed`                                          |
-| 09-58/12-48/14-40 deploy + soak + /tmp items | closed by evidence | inline annotations citing 2026-09-26 observations                         |
+| Source (report §item)                                                                                                       | Disposition            | Destination / reason                                                          |
+| --------------------------------------------                                                                                | ------------------     | -------------------------------------------------------------------------     |
+| ~~15-04 f8/e2 soak end-of-run cleanup~~ done — phase C in scripts/soak-test.sh closes the carrier windows from an EXIT trap | ~~new row~~            | ~~TODO_LIST Low (verified still open: no trap/EXIT in script)~~               |
+| ~~15-04 f9 table realigner → scripts/~~ done — scripts/md-table-realign.py exists (display-width aware)                     | ~~done in this pass~~  | ~~`scripts/md-table-realign.py`; TODO row removed~~                           |
+| ~~15-04 f11 config-version hint~~ done — `config_version_hint` in src/config.rs; CHANGELOG schema-version entry             | ~~new row~~            | ~~TODO_LIST Low~~                                                             |
+| ~~15-04 f13 clap conflict tests~~ done — clap mode-flag conflict tests (src/tests.rs)                                       | ~~new row~~            | ~~TODO_LIST Low (verified: attrs exist, no tests)~~                           |
+| ~~15-04 f15 fixture-refresh procedure~~ done — AGENTS.md "Fixture-refresh procedure"                                        | ~~new row~~            | ~~TODO_LIST Low~~                                                             |
+| ~~15-04 f18 actionlint CI step~~ done — actionlint step in checks.yml                                                       | ~~new row~~            | ~~TODO_LIST Low (verified absent)~~                                           |
+| ~~18-16 d2/f6 Node20 action pins~~ done — all actions are SHA-pinned in checks.yml                                          | ~~new row (High)~~     | ~~TODO_LIST High (verified pins unchanged; run annotations cited)~~           |
+| ~~18-16 c5/f11 stable-toolchain CI leg~~ done — checks.yml has a separate `stable` job                                      | ~~new row~~            | ~~TODO_LIST Medium~~                                                          |
+| ~~18-16 f20 `--locked`~~ done — every CI cargo step uses `--locked`                                                         | ~~new row~~            | ~~TODO_LIST Low (verified absent)~~                                           |
+| ~~18-16 f28 concurrency group~~ done — `concurrency: group: checks-` in checks.yml                                          | ~~new row~~            | ~~TODO_LIST Low (verified absent)~~                                           |
+| ~~18-16 f34 backoff-reset regression test~~ done — `reconnect_backoff_resets_after_a_healthy_stream`                        | ~~new row~~            | ~~TODO_LIST Low (verified: only the doubling/cap unit test exists)~~          |
+| ~~18-16 f33 full template-sync test~~ done — `default_template_parses_and_stays_in_sync_with_app_config`                    | ~~new row~~            | ~~TODO_LIST Low (only the Alacritty pins are asserted)~~                      |
+| ~~15-26 item 7 health-check layout-line test~~ done — the health-check summary test asserts count, layout coverage and age  | ~~new row~~            | ~~TODO_LIST Low (verified: line exists at `src/main.rs:129`, no field test)~~ |
+| ~~15-26 f47 CHANGELOG compare-links~~ done — compare links at the foot of CHANGELOG.md                                      | ~~new row~~            | ~~TODO_LIST Low (verified absent)~~                                           |
+| ~~18-16 f36 module.nix 6-of-7 comment~~ done — module.nix header comment: six numeric tunables mirrored                     | ~~new row~~            | ~~TODO_LIST Low (verified absent)~~                                           |
+| ~~18-16 f45 vulnix quarterly re-triage~~ done — TODO_LIST Low Impact: vulnix re-triage row, first due 2026-12-15            | ~~new row~~            | ~~TODO_LIST Low~~                                                             |
+| ~~18-16 f12 rust-version comment~~ done — Cargo.toml comment reworded: no rust-version key is declared                      | ~~done in this pass~~  | ~~reworded in Cargo.toml~~                                                    |
+| ~~12-48 [Unreleased] canary fix unlogged~~ done — CHANGELOG [Unreleased] Fixed: the drift-guard canary entry                | ~~done in this pass~~  | ~~CHANGELOG `[Unreleased] → Fixed`~~                                          |
+| ~~09-58/12-48/14-40 deploy + soak + /tmp items~~ done — three reports in the archive carry their 2026-09-26 annotations     | ~~closed by evidence~~ | ~~inline annotations citing 2026-09-26 observations~~                         |
 
 13. **Gates at close (all green):** `cargo test` 139 passed + 1 ignored (×2 runs) · `cargo clippy --all-features --all-targets` clean · `cargo fmt --all -- --check` clean · `nix build` · `nix flake check` · `scripts/docs-citations.sh` all resolve · markdownlint 0 errors across all tracked `.md` (CI's exact invocation) · `--version` = 0.6.2 · archive completeness gates (grep + check-rows) clean.
 
@@ -108,55 +108,55 @@ Items 1–17 are **already filed in TODO_LIST this session** (evidence cited the
 
 **Do first (High):**
 
-1. Bump the Node20-pinned GitHub Actions (`checkout@11d5960a`, `nix-installer@da36cb69`) past the deprecation — TODO_LIST High (S).
-2. Run one real suspend/resume cycle to close the `sleep.target` leg — the last 0.6.x acceptance gap (user; see g1).
-3. CHANGELOG `[0.6.1]` footnote ("never tagged — shipped folded into v0.6.2"), or fold it into `[0.6.2]` at the next cut (user; see g2).
+~~1. Bump the Node20-pinned GitHub Actions (`checkout@11d5960a`, `nix-installer@da36cb69`) past the deprecation — TODO_LIST High (S).~~ done — all five pinned actions are past Node20 (checkout v7.0.1, nix-installer v23 in checks.yml; node24 runtimes verified 2026-12-06)
+2. Run one real suspend/resume cycle to close the `sleep.target` leg — the last 0.6.x acceptance gap (user; see g1). **→ routed to TODO_LIST, the live-desktop proof row (real suspend cycle)**
+~~3. CHANGELOG `[0.6.1]` footnote ("never tagged — shipped folded into v0.6.2"), or fold it into `[0.6.2]` at the next cut (user; see g2).~~ done — CHANGELOG.md foot: `[0.6.1]` was folded into 0.6.2 and has no tag
 
 **CI/tooling (Medium):**
 
-4. Stable-toolchain CI leg (`cargo +stable build/test`) — TODO_LIST Medium.
-5. Switch CI clippy to `--all-features --all-targets` — TODO_LIST Low.
-6. `--locked` on CI cargo invocations — TODO_LIST Low.
-7. Workflow `concurrency:` group — TODO_LIST Low.
-8. Actionlint as a CI step — TODO_LIST Low.
-9. Decide Magic Cache 400s fallback (retry/`actions/cache`/accept) — 18-16 f16, not yet filed.
-10. Assert cargo-deny fails closed on a planted advisory — 18-16 f19, not yet filed.
-11. `--all-features` is vacuous (no `[features]`): declare one or drop the flag from docs — 18-16 f32.
-12. Nightly scheduled Checks run for flake/advisory drift (drift-guard covers niri-ipc only) — 18-16 f29.
+~~4. Stable-toolchain CI leg (`cargo +stable build/test`) — TODO_LIST Medium.~~ done — job `stable` in checks.yml; CHANGELOG [Unreleased]
+~~5. Switch CI clippy to `--all-features --all-targets` — TODO_LIST Low.~~ done — CI runs `cargo clippy --locked --all-features --all-targets` in both jobs
+~~6. `--locked` on CI cargo invocations — TODO_LIST Low.~~ done — every CI cargo step is `--locked`
+~~7. Workflow `concurrency:` group — TODO_LIST Low.~~ done — `concurrency: group: checks-` with `cancel-in-progress` in checks.yml
+~~8. Actionlint as a CI step — TODO_LIST Low.~~ done — actionlint step in checks.yml; CHANGELOG [Unreleased]
+~~9. Decide Magic Cache 400s fallback (retry/`actions/cache`/accept) — 18-16 f16, not yet filed.~~ **Superseded — the current `magic-nix-cache-action` plus `Swatinem/rust-cache`.**
+10. Assert cargo-deny fails closed on a planted advisory — 18-16 f19, not yet filed. **→ routed to ROADMAP Theme 4 (cargo-deny must fail closed)**
+~~11. `--all-features` is vacuous (no `[features]`): declare one or drop the flag from docs — 18-16 f32.~~ done — AGENTS.md notes that the crate defines no `[features]`, so `--all-features` is a no-op
+12. Nightly scheduled Checks run for flake/advisory drift (drift-guard covers niri-ipc only) — 18-16 f29. **→ routed to ROADMAP Theme 4 (scheduled weekly Checks run)**
 13. One full-mode `nix develop -c buildflow` run for complete gate parity evidence — 18-16 b3/f13.
-14. Branch protection on fork `main` (owner decision) — 18-16 c9.
-15. Confirm `.github/dependabot.yml` targets the real modules (exists; content unverified) — 18-16 f18 tail.
+14. Branch protection on fork `main` (owner decision) — 18-16 c9. **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
+~~15. Confirm `.github/dependabot.yml` targets the real modules (exists; content unverified) — 18-16 f18 tail.~~ done — .github/dependabot.yml covers `github-actions` and `cargo`, weekly
 
 **Tests (Low, each bounded):**
 
-16. Clap conflict tests for mode flags — TODO_LIST.
-17. Reconnect-backoff reset (alive ≥5s) regression test — TODO_LIST.
-18. Full `DEFAULT_APP_CONFIG_TOML` ↔ `AppConfig` sync test — TODO_LIST.
-19. `--health-check` layout-coverage line test — TODO_LIST.
+~~16. Clap conflict tests for mode flags — TODO_LIST.~~ done — `mode_flags_conflict_with_each_other_at_the_clap_level`; `dry_run_conflicts_with_one_shot_modes_but_not_with_persistent_modes`
+~~17. Reconnect-backoff reset (alive ≥5s) regression test — TODO_LIST.~~ done — `reconnect_backoff_resets_after_a_healthy_stream`
+~~18. Full `DEFAULT_APP_CONFIG_TOML` ↔ `AppConfig` sync test — TODO_LIST.~~ done — `default_template_parses_and_stays_in_sync_with_app_config`
+~~19. `--health-check` layout-coverage line test — TODO_LIST.~~ done — `session_file_summary_reports_count_layout_coverage_and_age`
 
 **Docs/process (Low):**
 
-20. Stamp `Still open` cells in 15-04/18-16 f-tables so check-rows passes and the tables are self-describing (b1).
-21. Decide the active-report `(f)` brainstorm policy once (annotate-later vs documented-leave) and write it into the AGENTS docs map (b2).
-22. AGENTS.md diet pass: 25 KB → target; drop `~` line-counts, compress the fork saga (b3; see g3).
-23. Wire `scripts/md-table-realign.py` into the docs flow: AGENTS commands line + consider a CI check-mode step so MD060 breaks die at the gate, not at the next docs pass.
-24. CONTRIBUTING.md: one paragraph on the docs-health toolchain (annotate scripts + realigner) so the next docs pass doesn't rediscover it.
-25. CHANGELOG compare-links footer — TODO_LIST.
-26. Config-version hint when shipped defaults change — TODO_LIST.
-27. Fixture-refresh procedure in AGENTS — TODO_LIST.
-28. Soak script end-of-run carrier cleanup — TODO_LIST.
-29. module.nix 6-of-7 comment — TODO_LIST.
-30. vulnix quarterly re-triage reminder — TODO_LIST.
-31. Pareto re-rank of the 17 TODO rows within tiers (b4).
-32. `scripts/test-count.sh` as the single source for CI `expected=` (reconsider — dropped twice as marginal; a CI grep is 5 lines) — 15-26 f16.
-33. Trim the TODO_LIST footer history paragraphs at the next docs pass (e-level).
-34. File `check-rows.py` separator-row false positive upstream (crush-config) — with the observed evidence from this pass.
-35. Confirm the drift-guard canary still parses when the next niri-ipc releases (standing watch on the `cargo search`/curl+jq path).
-36. Non-Linux CI leg decision (macOS build-only) — ROADMAP; confirm still wanted after the proc.rs fallback last changed.
-37. Re-check ROADMAP non-goals at the next major niri release (standing rule — restated so it isn't lost).
-38. After any future pass that touches ≥10 table cells: run `md-table-realign.py` as part of the pass (candidate for the AGENTS session rules, codified after one more natural use).
-39. Verify jscpd's clone count didn't move at the next code-touching pass (this pass was docs-only; nothing to re-count yet).
-40. Next session: re-verify the toolchain baseline at start (standing AGENTS rule — restated because this session's gates were green twice and it still costs nothing).
+~~20. Stamp `Still open` cells in 15-04/18-16 f-tables so check-rows passes and the tables are self-describing (b1).~~ done — every row of those tables is resolved in the 2026-12-12 docs-health pass
+21. Decide the active-report `(f)` brainstorm policy once (annotate-later vs documented-leave) and write it into the AGENTS docs map (b2). **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy)**
+22. AGENTS.md diet pass: 25 KB → target; drop `~` line-counts, compress the fork saga (b3; see g3). **→ routed to TODO_LIST, the AGENTS.md diet row**
+~~23. Wire `scripts/md-table-realign.py` into the docs flow: AGENTS commands line + consider a CI check-mode step so MD060 breaks die at the gate, not at the next docs pass.~~ done — the realigner is named in the AGENTS.md commands block and CONTRIBUTING.md rule 6
+~~24. CONTRIBUTING.md: one paragraph on the docs-health toolchain (annotate scripts + realigner) so the next docs pass doesn't rediscover it.~~ done — CONTRIBUTING.md ground rule 8 describes the docs-gates battery and per-cell annotation
+~~25. CHANGELOG compare-links footer — TODO_LIST.~~ done — compare links at the foot of CHANGELOG.md
+~~26. Config-version hint when shipped defaults change — TODO_LIST.~~ done — `config_version_hint` and `APP_CONFIG_VERSION` in src/config.rs; warning logged in main
+~~27. Fixture-refresh procedure in AGENTS — TODO_LIST.~~ done — AGENTS.md "Fixture-refresh procedure" (probe, capture, repoint, verify)
+~~28. Soak script end-of-run carrier cleanup — TODO_LIST.~~ done — phase C in scripts/soak-test.sh closes the carrier windows from an EXIT trap
+~~29. module.nix 6-of-7 comment — TODO_LIST.~~ done — module.nix header comment: six numeric tunables mirrored, `dryRun` deliberately CLI-only
+~~30. vulnix quarterly re-triage reminder — TODO_LIST.~~ done — TODO_LIST Low Impact: dated quarterly re-triage, first due 2026-12-15
+~~31. Pareto re-rank of the 17 TODO rows within tiers (b4).~~ **Superseded — TODO_LIST.md, rebuilt 2026-12-06.**
+~~32. `scripts/test-count.sh` as the single source for CI `expected=` (reconsider — dropped twice as marginal; a CI grep is 5 lines) — 15-26 f16.~~ **Superseded — `scripts/expected-test-count.sh` (derived floor).**
+~~33. Trim the TODO_LIST footer history paragraphs at the next docs pass (e-level).~~ **Superseded — TODO_LIST.md, rebuilt 2026-12-06 with a single history line.**
+34. File `check-rows.py` separator-row false positive upstream (crush-config) — with the observed evidence from this pass. **→ routed to TODO_LIST, the cross-repo tooling follow-ups row**
+~~35. Confirm the drift-guard canary still parses when the next niri-ipc releases (standing watch on the `cargo search`/curl+jq path).~~ done — weekly drift-guard runs are green through 2026-12-07 (run 47746511557)
+36. Non-Linux CI leg decision (macOS build-only) — ROADMAP; confirm still wanted after the proc.rs fallback last changed. **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
+37. Re-check ROADMAP non-goals at the next major niri release (standing rule — restated so it isn't lost). **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
+~~38. After any future pass that touches ≥10 table cells: run `md-table-realign.py` as part of the pass (candidate for the AGENTS session rules, codified after one more natural use).~~ done — AGENTS.md commands block and CONTRIBUTING.md rule 6: run the realigner after editing a table
+~~39. Verify jscpd's clone count didn't move at the next code-touching pass (this pass was docs-only; nothing to re-count yet).~~ done — AGENTS.md no longer states a clone count; two in-code rationale comments mark the fixture clones
+~~40. Next session: re-verify the toolchain baseline at start (standing AGENTS rule — restated because this session's gates were green twice and it still costs nothing).~~ done — AGENTS.md session rules: re-verify toolchain baselines at session start
 
 ## g) Three questions I cannot answer myself
 
