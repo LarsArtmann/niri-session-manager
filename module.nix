@@ -112,6 +112,9 @@ in
         RestartSec = "2s";
         PrivateTmp = true;
         OOMScoreAdjust = -500;
+        # On stop (SIGTERM) the service waits up to 5s for its save loop, then
+        # runs one final save capped at 5s. That is well inside systemd's
+        # default TimeoutStopSec (90s), so no override is needed.
       };
     };
 
