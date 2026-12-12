@@ -17,7 +17,7 @@
 | --------------------------                                                                                                    | -------------------------------------------------------------------------     |
 | ~~TODO items executed~~ done — retry backoff, format v5, v4 compatibility and event relevance all landed (src/tests.rs)       | ~~4 of 4 actionable (2 Medium, 2 Low)~~                                       |
 | ~~Files touched~~ done — src/ holds ten .rs files; module.nix and docs/example-session.json exist                             | ~~10 Rust sources + 8 docs + Cargo.toml + module.nix + example-session.json~~ |
-| ~~Test suite~~ done — suite is 149 passed plus one ignored benchmark (2026-12-12)                                             | ~~118 passed + 1 ignored (was 114) — green on 4 separate full runs~~          |
+| ~~Test suite~~ done — suite is 150 passed plus one ignored benchmark (2026-12-12)                                             | ~~118 passed + 1 ignored (was 114) — green on 4 separate full runs~~          |
 | ~~New tests added~~ done — named tests exist: retry backoff, v4 compatibility, event relevance, layout round-trip proptest    | ~~4 (retry backoff, layout capture e2e, v4-file compat, event relevance)~~    |
 | ~~Flaky test found + fixed~~ done — `focus_is_restored_for_the_saved_focused_window` (src/fake_niri.rs)                       | ~~1 (`focus_is_restored_for_the_saved_focused_window`), 13/13 after the fix~~ |
 | ~~Verification failures seen~~ done — narrative row inventoried in the 2026-12-12 pass; it says three failures but lists four | ~~3 (one flaky test, one fmt drift, two self-inflicted build breaks)~~        |
@@ -114,7 +114,7 @@
 
 | Gate                                                                                                                                   | Result                              |
 | ------------------------------------------                                                                                             | -------------------------------     |
-| ~~`cargo test` ×4 (2 final, after flake fix)~~ done — suite is 149 passed plus one ignored benchmark (2026-12-12)                      | ~~118 passed, 1 ignored, 0 failed~~ |
+| ~~`cargo test` ×4 (2 final, after flake fix)~~ done — suite is 150 passed plus one ignored benchmark (2026-12-12)                      | ~~118 passed, 1 ignored, 0 failed~~ |
 | ~~Focus test stress (13 runs)~~ done — `focus_is_restored_for_the_saved_focused_window` asserts the FocusWindow action is last         | ~~13/13 pass~~                      |
 | ~~`cargo clippy --all-features`~~ done — checks.yml runs `cargo clippy --locked --all-features --all-targets`                          | ~~0 errors, 0 warnings (CI form)~~  |
 | ~~`cargo fmt --all -- --check`~~ done — checks.yml runs `cargo fmt --all -- --check`                                                   | ~~clean~~                           |

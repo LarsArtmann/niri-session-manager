@@ -10,26 +10,26 @@ Started from the TODO_LIST paste: 5 actionable low-impact items + 2 blocked item
 
 ## a) FULLY DONE
 
-| Work                                                                                                                                                                                            | Evidence                                                                                                                                                                                        |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Focus-steal race eliminated: per-spawn focus removed; single **final focus pass** after all spawn tasks join (`SpawnOutcome` carries each task's confirmed id + focused flag)                   | `spawn_windows`/`spawn_single_window` in `src/restore.rs`; harness test now pins that `FocusWindow` is the _last_ recorded action (`src/fake_niri.rs`)                                          |
-| Stale-marker pruning when the session file vanishes: a current-boot marker with no session file is pruned so restore re-runs; unreadable `boot_id` still restores and never prunes              | `should_restore_on_boot` in `src/restore.rs` + 2 new tests (`vanishing_session_file_prunes_this_boots_marker`, `unreadable_boot_id_restores_and_leaves_the_marker_alone`)                       |
-| `--health-check` layout coverage: reports "N window(s), M with captured layout"                                                                                                                 | `run_health_check` in `src/main.rs:91`                                                                                                                                                          |
-| Hardening tests: unknown future keys load; valid session beats corrupt backups; unreadable boot id leaves marker                                                                                | `src/tests.rs`; suite grew 120 → **124** (+1 ignored benchmark)                                                                                                                                 |
-| CI hardening: test-count guard (`expected=124`, a drop fails CI) + `--dry-run` smoke with no niri asserting exit 0; YAML syntax validated                                                       | `.github/workflows/checks.yml`; both steps executed locally with identical results                                                                                                              |
-| Full verification loop: suite 5× green, clippy `--all-features` clean, fmt clean, `nix flake check` green, docs-citations green                                                                 | Session log; per AGENTS.md 5× rule (concurrency-affecting change)                                                                                                                               |
-| Docs sync: CHANGELOG entries, TODO_LIST third-pass footer, AGENTS.md (flow steps 3–4, test count, CI-guard gotcha, module sizes), FEATURES.md (3 rows), README.md (marker pruning)              | Per-file greps confirmed no stale claims                                                                                                                                                        |
-| **Release v0.6.0 cut**: CHANGELOG `[Unreleased]` → `[0.6.0] - 2026-09-15` with fresh empty `[Unreleased]`; `Cargo.toml` 0.5.0 → 0.6.0; `Cargo.lock` synced; annotated tag `v0.6.0` on `6ecbb0e` | Pre-tag verification green: fmt, clippy, 124-test suite, `nix build` (derivation `niri-session-manager-0.6.0`), `nix flake check`, docs-citations, `--version` reports 0.6.0 in cargo _and_ Nix |
+| Work                                                                                                                                                                                                                                                                                   | Evidence                                                                                                                                                                                            |
+| -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                                                                                        | -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------     |
+| ~~Focus-steal race eliminated: per-spawn focus removed; single **final focus pass** after all spawn tasks join (`SpawnOutcome` carries each task's confirmed id + focused flag)~~ done — single final focus pass (src/restore.rs); the focus test pins the last action                 | ~~`spawn_windows`/`spawn_single_window` in `src/restore.rs`; harness test now pins that `FocusWindow` is the _last_ recorded action (`src/fake_niri.rs`)~~                                          |
+| ~~Stale-marker pruning when the session file vanishes: a current-boot marker with no session file is pruned so restore re-runs; unreadable `boot_id` still restores and never prunes~~ done — `vanishing_session_file_prunes_this_boots_marker` and the unreadable-boot-id test        | ~~`should_restore_on_boot` in `src/restore.rs` + 2 new tests (`vanishing_session_file_prunes_this_boots_marker`, `unreadable_boot_id_restores_and_leaves_the_marker_alone`)~~                       |
+| ~~`--health-check` layout coverage: reports "N window(s), M with captured layout"~~ done — `session_file_summary` reports count, layout coverage and age (src/main.rs)                                                                                                                 | ~~`run_health_check` in `src/main.rs:91`~~                                                                                                                                                          |
+| ~~Hardening tests: unknown future keys load; valid session beats corrupt backups; unreadable boot id leaves marker~~ done — tests for unknown future keys, valid session versus corrupt backups, unreadable boot id                                                                    | ~~`src/tests.rs`; suite grew 120 → **124** (+1 ignored benchmark)~~                                                                                                                                 |
+| ~~CI hardening: test-count guard (`expected=124`, a drop fails CI) + `--dry-run` smoke with no niri asserting exit 0; YAML syntax validated~~ done — checks.yml: derived test-count floor plus the dry-run smoke step                                                                  | ~~`.github/workflows/checks.yml`; both steps executed locally with identical results~~                                                                                                              |
+| ~~Full verification loop: suite 5× green, clippy `--all-features` clean, fmt clean, `nix flake check` green, docs-citations green~~ done — suite green: 150 passed plus one ignored benchmark (2026-12-12)                                                                             | ~~Session log; per AGENTS.md 5× rule (concurrency-affecting change)~~                                                                                                                               |
+| ~~Docs sync: CHANGELOG entries, TODO_LIST third-pass footer, AGENTS.md (flow steps 3–4, test count, CI-guard gotcha, module sizes), FEATURES.md (3 rows), README.md (marker pruning)~~ done — CHANGELOG [0.6.0], AGENTS.md, README Behavior Notes and FEATURES document marker pruning | ~~Per-file greps confirmed no stale claims~~                                                                                                                                                        |
+| ~~**Release v0.6.0 cut**: CHANGELOG `[Unreleased]` → `[0.6.0] - 2026-09-15` with fresh empty `[Unreleased]`; `Cargo.toml` 0.5.0 → 0.6.0; `Cargo.lock` synced; annotated tag `v0.6.0` on `6ecbb0e`~~ done — tag v0.6.0 is on origin; CHANGELOG [0.6.0] dated 2026-09-15                 | ~~Pre-tag verification green: fmt, clippy, 124-test suite, `nix build` (derivation `niri-session-manager-0.6.0`), `nix flake check`, docs-citations, `--version` reports 0.6.0 in cargo _and_ Nix~~ |
 
 ## b) PARTIALLY DONE
 
-| Work                                                     | Gap                                                                                                                                                                                                   |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI test-count guard                                      | Counts only the first `test result:` line (fine today — one test binary); it re-runs `cargo test` as a second full CI pass instead of reusing the prior step's output (~16s + compile minutes wasted) |
-| Health-check layout coverage                             | New log line has no dedicated test (the two fake-IPC health tests assert pass/fail only, not the reported fields)                                                                                     |
-| TODO_LIST "record the ~16s suite timing budget" sub-item | The CI guard part landed; the recorded timing budget did not — I dropped it silently in the rewrite instead of writing it into AGENTS.md                                                              |
-| Release push                                             | `v0.5.0` and `v0.6.0` tags both cut locally, neither pushed — SystemNix still cannot pin (your go-ahead)                                                                                              |
-| Benchmark re-run after the focus change                  | Not re-run this session (see d/e — this is the biggest verification gap)                                                                                                                              |
+| Work                                                                                                                                  | Gap                                                                                                                                                                                                       |
+| --------------------------------------------------------                                                                              | -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------     |
+| ~~CI test-count guard~~ done — CI runs the suite once and asserts the count from that run's output                                    | ~~Counts only the first `test result:` line (fine today — one test binary); it re-runs `cargo test` as a second full CI pass instead of reusing the prior step's output (~16s + compile minutes wasted)~~ |
+| ~~Health-check layout coverage~~ done — `session_file_summary_reports_count_layout_coverage_and_age`                                  | ~~New log line has no dedicated test (the two fake-IPC health tests assert pass/fail only, not the reported fields)~~                                                                                     |
+| ~~TODO_LIST "record the ~16s suite timing budget" sub-item~~ done — AGENTS.md records the suite's duration (about 40 s)               | ~~The CI guard part landed; the recorded timing budget did not — I dropped it silently in the rewrite instead of writing it into AGENTS.md~~                                                              |
+| ~~Release push~~ done — tags v0.5.0 and v0.6.0 are on origin (git ls-remote, 2026-12-12)                                              | ~~`v0.5.0` and `v0.6.0` tags both cut locally, neither pushed — SystemNix still cannot pin (your go-ahead)~~                                                                                              |
+| ~~Benchmark re-run after the focus change~~ done — docs/benchmarks/restore-burst.md re-run 2026-09-16: 100.4 ms per window, unchanged | ~~Not re-run this session (see d/e — this is the biggest verification gap)~~                                                                                                                              |
 
 ## c) NOT STARTED
 
@@ -64,60 +64,60 @@ Nothing is broken — but ranked honestly, worst first:
 1. ~~Re-run `restore_burst` benchmark post-focus-pass; compare against 100.4 ms/window (see `docs/benchmarks/`).~~ done — re-run twice since (spawn_blocking rewrite, IPC rewrite) — 100.4 ms/window unchanged, latest 2026-09-16
 2. ~~Push `v0.5.0` + `v0.6.0` tags (needs your go-ahead).~~ done — both tags on origin (verified 2026-09-26)
 3. ~~Pin `v0.6.0` in SystemNix after push; verify the consumer build.~~ done — SystemNix pinned v0.6.0 on 2026-09-16, then v0.6.2 — deployed service saving, verified 2026-09-26
-4. Record the ~16s suite timing budget in AGENTS.md (closed debt from this session).
-5. Add release checklist doc (verification parity list used this session) — `docs/release-checklist.md`.
+~~4. Record the ~16s suite timing budget in AGENTS.md (closed debt from this session).~~ done — AGENTS.md records the suite's duration (about 40 s); the CI floor is derived
+~~5. Add release checklist doc (verification parity list used this session) — `docs/release-checklist.md`.~~ **Superseded — CONTRIBUTING.md, "Releases".**
 
 **Correctness/coverage**
-6. Integration test: vanish-prune through `run_boot_restore` end-to-end (current coverage is unit-level on the gate fn).
-7. Test asserting the health-check layout-coverage line (or structured output).
-8. Policy + validation for multiple `is_focused` windows in one session file (today: last confirmed wins silently in the final pass).
-9. Property test for the boot-gate matrix (boot_id × marker × session-existence).
-10. Audit `--restore --dry-run` combined-flag semantics test (dry-run must win).
+~~6. Integration test: vanish-prune through `run_boot_restore` end-to-end (current coverage is unit-level on the gate fn).~~ done — `vanishing_session_file_lets_boot_restore_run_again_within_one_boot` drives `run_boot_restore` end to end
+~~7. Test asserting the health-check layout-coverage line (or structured output).~~ done — `session_file_summary_reports_count_layout_coverage_and_age`
+8. Policy + validation for multiple `is_focused` windows in one session file (today: last confirmed wins silently in the final pass). **→ routed to ROADMAP Open Questions Q7 (focus tie-break policy)**
+9. Property test for the boot-gate matrix (boot_id × marker × session-existence). **→ routed to TODO_LIST, the save-loop test gaps row**
+~~10. Audit `--restore --dry-run` combined-flag semantics test (dry-run must win).~~ done — `dry_run_conflicts_with_one_shot_modes_but_not_with_persistent_modes`; dry-run branches in src/restore.rs
 11. ~~Verify import-with-corrupt-archive coverage is complete (`run_import` tests exist; confirm the failure branches).~~ done — import_refuses_invalid_session_data_and_keeps_live_file pins the failure branch (src/tests.rs:1506)
-12. Benchmark for the _save_ path: debounce latency under an event storm (no benchmark exists).
+12. Benchmark for the _save_ path: debounce latency under an event storm (no benchmark exists). **→ routed to ROADMAP Theme 4 (save-path benchmark)**
 13. ~~Soak-test playbook doc (`docs/soak-playbook.md`) so the High-Impact soak is executable, not aspirational.~~ done — superseded — scripts/soak-test.sh IS the executable playbook (shipped 2026-09-16)
 
 **CI/tooling**
-14. CI guard reads the count from the test step instead of re-running.
-15. Split CI jobs (build/test vs Nix chain) for faster feedback.
-16. `scripts/test-count.sh` as the single source for `expected=`.
-17. `--all-systems` flake check in CI (aarch64 currently omitted).
-18. Release workflow: tag push → GitHub Release with notes from CHANGELOG.
+~~14. CI guard reads the count from the test step instead of re-running.~~ done — CI runs the suite once and asserts the count from that run's output
+~~15. Split CI jobs (build/test vs Nix chain) for faster feedback.~~ **Superseded — the jobs are split by toolchain instead: `build` (nightly) and `stable` in checks.yml.**
+~~16. `scripts/test-count.sh` as the single source for `expected=`.~~ **Superseded — `scripts/expected-test-count.sh` (derived floor).**
+17. `--all-systems` flake check in CI (aarch64 currently omitted). **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
+18. Release workflow: tag push → GitHub Release with notes from CHANGELOG. **→ routed to ROADMAP Theme 4 (tag-triggered release workflow)**
 19. ~~Investigate upstream treefmt-nix `nixfmt-rfc-style` deprecation warning (accepted, revisit when nixpkgs moves).~~ done — accepted and documented in AGENTS.md Known Issues (upstream deprecation, do not re-investigate)
-20. vulnix/buildflow timeout triage (build-time stdenv advisories, killed at >2 min) — formalize the acceptance in `deny.toml`/buildflow config.
+~~20. vulnix/buildflow timeout triage (build-time stdenv advisories, killed at >2 min) — formalize the acceptance in `deny.toml`/buildflow config.~~ done — TODO_LIST Low Impact: dated quarterly re-triage (first due 2026-12-15); AGENTS Known Issues
 
 **Product/UX**
 21. ~~Restore-side application of captured v5 geometry (the big one; gated on soak).~~ done — routed to ROADMAP (geometry application idea, gated on soak-data review)
-22. `--health-check --json` for scripting/monitoring.
-23. Shell completions + man page (`clap_complete`).
-24. NixOS module: expose session/data dir option (paths are fixed today).
-25. README troubleshooting section: marker semantics, "restore didn't run" diagnosis.
-26. Retry/backoff state surfaced in health-check ("last restore attempt: …").
-27. Backup retention policy beyond `--max-backup-count` (age-based?).
-28. Config template: comment the `terminal_state` keys.
-29. Session-file JSON Schema for editor tooling (`docs/example-session.json` exists; schema would be stricter).
-30. Asciinema/GIF of `--dry-run` output for the README.
+22. `--health-check --json` for scripting/monitoring. **→ routed to ROADMAP Theme 3 (machine-readable `--health-check --json`)**
+23. Shell completions + man page (`clap_complete`). **→ routed to ROADMAP Theme 3 (shell completions and a man page)**
+24. NixOS module: expose session/data dir option (paths are fixed today). **→ routed to ROADMAP Theme 3 (module option for the session directory)**
+25. README troubleshooting section: marker semantics, "restore didn't run" diagnosis. **→ routed to ROADMAP Theme 3 (README troubleshooting section)**
+26. Retry/backoff state surfaced in health-check ("last restore attempt: …"). **→ routed to ROADMAP Theme 3 (retry and backoff state in the health check)**
+27. Backup retention policy beyond `--max-backup-count` (age-based?). **→ routed to ROADMAP Theme 3 (age-based backup retention)**
+~~28. Config template: comment the `terminal_state` keys.~~ done — every `terminal_state` key in the shipped template is commented (src/config.rs and the README copy)
+29. Session-file JSON Schema for editor tooling (`docs/example-session.json` exists; schema would be stricter). **→ routed to ROADMAP Theme 3 (JSON Schema for the session file)**
+30. Asciinema/GIF of `--dry-run` output for the README. **→ routed to ROADMAP Theme 3 (demo cast in the README)**
 
 **Design/future (ROADMAP fuel)**
 31. ~~Watch niri-ipc for viewport/Wayland geometry APIs to enrich v5 capture.~~ done — routed to ROADMAP (watch niri upstream IPC)
 32. ~~Multi-monitor placement beyond output fallback (position/EDID) when IPC grows.~~ done — routed to ROADMAP (multi-monitor soak scenarios)
-33. Revisit poll-fallback default now that reactive saves exist (is interval polling still wanted by default?).
+33. Revisit poll-fallback default now that reactive saves exist (is interval polling still wanted by default?). **→ routed to ROADMAP Theme 2 (revisit the polling-fallback default)**
 34. ~~Terminal profile runtime verification harness (Q3): scripted launch of each profile against the fake server.~~ done — superseded — real-binary carrier coverage via CARRIER= soak phase C (kitty/foot/alacritty live 12/12+)
-35. `RestoreOutcome`/marker state machine doc (single page describing gate → restore → marker lifecycle).
-36. Consider structured journald fields (tracing `span!` fields) for machine-readable daemon logs.
-37. Evaluate session-file fsync frequency vs battery (atomic_write does full dir fsync per save).
-38. Metrics counter for backup-fallback recoveries (how often does corruption actually happen).
+35. `RestoreOutcome`/marker state machine doc (single page describing gate → restore → marker lifecycle). **→ routed to ROADMAP Theme 3 (restore lifecycle note for contributors)**
+36. Consider structured journald fields (tracing `span!` fields) for machine-readable daemon logs. **→ routed to ROADMAP Theme 3 (structured journald fields)**
+37. Evaluate session-file fsync frequency vs battery (atomic_write does full dir fsync per save). **→ routed to ROADMAP Theme 3 (fsync frequency versus battery evaluation)**
+38. Metrics counter for backup-fallback recoveries (how often does corruption actually happen). **→ routed to ROADMAP Theme 3 (counter for sessions recovered from a backup)**
 39. ~~Formalize accepted jscpd clones list so new ones are distinguishable.~~ done — in-code rationale comments + AGENTS.md Known Issues mark the accepted clones
-40. Cargo metadata polish (description/keywords) before any crates.io thought.
+~~40. Cargo metadata polish (description/keywords) before any crates.io thought.~~ done — Cargo.toml declares a description and keywords; default.nix reads the description from there
 41. ~~Cross-compile smoke for aarch64 (flake omits it; catch breakage before users do).~~ done — routed to ROADMAP (--all-systems)
 42. ~~Explore `inotify`-style niri config reload hook integration (session file consumers).~~ done — routed to ROADMAP (config hot-reload idea)
-43. Add `--explain` mode printing the plan_spawns decision per window (debug aid).
-44. Consider windows-workspace-name validation warnings at save time (saved names that niri no longer has).
+43. Add `--explain` mode printing the plan_spawns decision per window (debug aid). **→ routed to ROADMAP Theme 3 (`--explain` mode)**
+44. Consider windows-workspace-name validation warnings at save time (saved names that niri no longer has). **→ routed to ROADMAP Theme 3 (warn at save time about stale workspace names)**
 45. ~~Document `SpawnLimiter` numbers (5 global / per-app serialization) in README performance notes.~~ done — README Reliability documents rate-limited spawning (max 5 concurrent)
-46. Evaluate whether `max_walk_depth` default is right for deep terminal stacks (soak-informed).
-47. Add changelog compare-links footer (`[0.5.0]: .../compare/...`) for keep-a-changelog completeness.
-48. Decide versioning policy doc (0.x minor-vs-patch rules actually applied this release) — `CONTRIBUTING.md`.
-49. Clean up the daemon-vs-explicit commit seam (post-commit hook or daemon ignore-window after explicit commits).
+46. Evaluate whether `max_walk_depth` default is right for deep terminal stacks (soak-informed). **→ routed to ROADMAP Theme 3 (revisit the `max_walk_depth` default)**
+~~47. Add changelog compare-links footer (`[0.5.0]: .../compare/...`) for keep-a-changelog completeness.~~ done — compare links for every tagged version at the foot of CHANGELOG.md
+48. Decide versioning policy doc (0.x minor-vs-patch rules actually applied this release) — `CONTRIBUTING.md`. **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy: versioning text)**
+49. Clean up the daemon-vs-explicit commit seam (post-commit hook or daemon ignore-window after explicit commits). **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
 50. ~~Archive resolved status docs under `docs/status/archived/` per the docs-health convention once annotated.~~ done — the 2026-09-26 docs-health pass annotated and archived the fully resolved reports
 
 ## g) Questions I cannot figure out myself (3)

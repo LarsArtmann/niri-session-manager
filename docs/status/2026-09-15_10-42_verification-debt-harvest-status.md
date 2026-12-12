@@ -22,7 +22,7 @@
 | ~~Focus-race pre-existence~~ done — the focus race is closed by the single final focus pass in src/restore.rs                                                         | ~~PROVEN (was "plausible, unverified"): 8/20 release + 7/20 debug probe failures~~ |
 | ~~New tests~~ done — `example_session_doc_deserializes` guards the example; `zero_retry_delay_retries_immediately_after_a_failed_spawn`                               | ~~2 (example-session guard, zero-delay retry e2e) → suite 120 (+1 ignored)~~       |
 | ~~Real bugs found by new tests~~ done — default.nix keeps docs/example-session.json in the Nix source filter                                                          | ~~1 (`nix build` failed: source filter excluded `docs/example-session.json`)~~     |
-| ~~Suite stability~~ done — suite stable: 149 passed plus one ignored benchmark (2026-12-12)                                                                           | ~~118×5 loop, then 120×3 after the additions — all green~~                         |
+| ~~Suite stability~~ done — suite stable: 150 passed plus one ignored benchmark (2026-12-12)                                                                           | ~~118×5 loop, then 120×3 after the additions — all green~~                         |
 | ~~CI-parity checks (first local run)~~ done — nixfmt, deadnix, statix and cargo-deny are CI steps in checks.yml                                                       | ~~nixfmt / deadnix / statix / cargo-deny — all green~~                             |
 | ~~Benchmark after spawn_blocking change~~ done — docs/benchmarks/restore-burst.md records the 2026-09-15 re-run (100.4 ms per window)                                 | ~~Unchanged: 100.4 ms/window (3.013s; was 3.011s)~~                                |
 | ~~HARVEST~~ done — item 49 of the 09-15 module-split report is resolved; ROADMAP Themes 1 to 4 and Open Questions exist                                               | ~~09:47 report (f) routed: 6 TODO rows, ~12 ROADMAP ideas, stale entries fixed~~   |
@@ -141,7 +141,7 @@
 | --------------------------------                                                                     | ----------------------------------------     |
 | ~~`cargo fmt --all -- --check`~~ done — CI Rustfmt step enforces the format check                    | ~~clean~~                                    |
 | ~~`cargo clippy --all-features`~~ done — CI clippy step runs `--locked --all-features --all-targets` | ~~0 errors, 0 warnings (CI form)~~           |
-| ~~`cargo test` ×3~~ done — suite green: 149 passed plus one ignored benchmark (2026-12-12)           | ~~120 passed, 1 ignored, 0 failed, each~~    |
+| ~~`cargo test` ×3~~ done — suite green: 150 passed plus one ignored benchmark (2026-12-12)           | ~~120 passed, 1 ignored, 0 failed, each~~    |
 | ~~`nix build`~~ done — default.nix keeps docs/example-session.json in the Nix source filter          | ~~green (after the default.nix filter fix)~~ |
 | ~~`nix flake check`~~ done — CI flake-checker step; `nix flake check` green (2026-12-06)             | ~~green (known upstream warning only)~~      |
 | ~~`bash scripts/docs-citations.sh`~~ done — scripts/docs-citations.sh exists and runs in CI          | ~~all citations and links resolve~~          |
