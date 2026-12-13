@@ -1,1 +1,5 @@
 https://fsf\.org/
+# gnu.org rate-limits this machine's address (many parallel link checks share it): the
+# GPL links answer 429 or hold the request until lychee times out. They are the license
+# text's own canonical URLs, not links this repo maintains.
+https://www\.gnu\.org/

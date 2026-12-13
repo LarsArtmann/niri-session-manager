@@ -1,5 +1,2 @@
+# A rate-limited checker (HTTP 429) is not a dead link.
 accept = ["200..=299", "429"]
-
-[hosts."www.gnu.org"]
-concurrency = 1
-request_interval = "3s"
