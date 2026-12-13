@@ -44,6 +44,8 @@ nix flake check       # flake + module + formatting
    keep citations fresh. After editing a Markdown table, run
    `python3 scripts/md-table-realign.py <file>`: CI enforces the aligned
    pipe style (MD060), and a cell that outgrew its column fails the build.
+   The script's output is a fixed point of dprint's markdown plugin, so the
+   BuildFlow format pass leaves a realigned table alone.
 7. **Environment-touching tests take the lock exactly once.** Tests that set
    `$NIRI_SOCKET` or `$XDG_CONFIG_HOME` hold `IPC_ENV_LOCK` through
    `FakeNiri::env()` / `FakeNiri::env_without_socket()` or
