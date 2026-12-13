@@ -6,6 +6,7 @@ pkgs.mkShell {
       statix
       # docs
       lychee
+      codespell
       markdownlint-cli
       # rust
       rustc
