@@ -1,10 +1,10 @@
+# Status Report — 2026-09-15 10:42 CEST
+
 > **Live remainder:** archived 2026-12-13 by the cadence ritual. All open rows were verified
 > harvested/routed at archive time (freshness --audit-all + routing +
 > annotate green over the corpus); owning sections live in the living
 > docs (TODO_LIST.md, ROADMAP.md).
-
-# Status Report — 2026-09-15 10:42 CEST
-
+>
 > Verification-debt execution round: every item the 09:47 report flagged as owed was
 > paid down — including proving the focus race pre-existence with a worktree probe —
 > plus the skill-mandated HARVEST of the previous report into the living docs. One
