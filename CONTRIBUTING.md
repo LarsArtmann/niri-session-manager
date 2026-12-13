@@ -45,7 +45,9 @@ nix flake check       # flake + module + formatting
    `python3 scripts/md-table-realign.py <file>`: CI enforces the aligned
    pipe style (MD060), and a cell that outgrew its column fails the build.
    The script's output is a fixed point of dprint's markdown plugin, so the
-   BuildFlow format pass leaves a realigned table alone.
+   BuildFlow format pass leaves a realigned table alone; `--self-test` (a CI
+   step) pins that with 54 golden tables captured from the plugin, so a change
+   to the script or to the plugin that breaks the parity fails the build.
 7. **Environment-touching tests take the lock exactly once.** Tests that set
    `$NIRI_SOCKET` or `$XDG_CONFIG_HOME` hold `IPC_ENV_LOCK` through
    `FakeNiri::env()` / `FakeNiri::env_without_socket()` or
@@ -66,8 +68,8 @@ nix flake check       # flake + module + formatting
    rows unstruck and routed, with the number cell intact and the arrow at
    the end of the task cell; that is the row shape the freshness gate reads
    and route-checks (AGENTS.md, Docs map). External links are checked by lychee
-   (`.lycheeignore` + `lychee.toml`: fsf.org is unreachable for checkers and
-   gnu.org rate-limits them); it runs through BuildFlow, not through CI, and
+   (`.lycheeignore` + `lychee.toml`: fsf.org and gnu.org are ignored, the
+   first is unreachable for checkers and the second rate-limits this machine); it runs through BuildFlow, not through CI, and
    `scripts/docs-citations.sh` fails when either config file disappears.
 
 ## Single source of truth
