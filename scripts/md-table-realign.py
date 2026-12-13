@@ -254,7 +254,7 @@ def opens_table(lines: list[str], index: int) -> bool:
     header_line = lines[index]
     if indent_of(header_line) >= CODE_INDENT:
         return False
-    if not header_line.strip(BLANK).startswith("|"):
+    if header_line.strip(BLANK) in ("", "|"):
         return False
     if index > 0 and not ends_block_above(lines[index - 1]):
         return False
@@ -295,7 +295,7 @@ def realign(text: str, warnings: list[str] | None = None) -> str:
         end = index + 2
         while end < len(lines):
             stripped = lines[end].strip(BLANK)
-            if not stripped or starts_block(stripped):
+            if not stripped or stripped == "|" or starts_block(stripped):
                 break
             end += 1
         rows = [cells_of(row) for row in lines[index:end]]
