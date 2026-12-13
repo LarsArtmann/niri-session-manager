@@ -113,7 +113,6 @@ Raw ideas:
 - Save-path benchmark (the ignored `restore_burst` covers the other direction)
 - Suite-repeat helper (`scripts/`, loops the suite N times for the 5x rule)
 - Suite diet: injectable tick durations (debounce, poll) so integration tests stop sleeping in real time
-- Golden-table test for `scripts/md-table-realign.py`: fixed input and expected-output tables captured from dprint's markdown plugin, so the parity proven on 2026-12-13 (both orders, every Markdown file plus 400 random tables per run) stays true without adding a Python test stack to the repo
 
 ## Open Questions
 

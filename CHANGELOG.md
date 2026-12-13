@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Table realigner self-test**: `python3 scripts/md-table-realign.py --self-test` compares the script with 54 golden tables captured from dprint's markdown plugin 0.22.1 (the version BuildFlow bundles) and exits non-zero on a disagreement; the Checks workflow runs it.
 - **Stable-Rust CI leg**: a second `stable` job in the Checks workflow builds, formats, lints (tests included), and tests on stable Rust — the toolchain the Nix package ships on. Previously CI ran nightly only, so a nightly-only construct could break NixOS stable with CI green (the `let`-chain class from 0.3.0).
 - **Config schema version hint**: the shipped config template now carries a `version` key (`APP_CONFIG_VERSION` in `src/config.rs`). A config.toml older than the template logs one startup warning naming the defaults to add by hand — first use: the capitalized `"Alacritty"` mapping that existing files missed in 0.6.2. A freshly created config is the parsed template, no longer a separate in-code default.
 - **Actionlint CI step** for the GitHub Actions workflows.
@@ -26,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **`scripts/md-table-realign.py` follows dprint on more table shapes**, so a table it realigned is left alone by the next `buildflow --fix` run: a column is never widened by its delimiter row (the `#` column bug: every format pass rewrote what the script had aligned), a colon anywhere in a delimiter cell decides the alignment the way dprint reads it, a delimiter row must have as many cells as the header with a dash in each, rows keep going until a blank line or a block start even without pipes, outer pipes are optional, tables inside `~~~` fences or indented by four columns are left alone, and only ASCII whitespace is trimmed (an ideographic space or a no-break space is cell content). A row with more cells than its header is left as written and reported, where dprint would drop the cells.
 - **CI cargo steps run `--locked`** (build, test, clippy), so Cargo.lock drift fails CI instead of being resolved silently on the runner.
 - **CI clippy runs `--all-features --all-targets`**, the same form as the local gate; the test modules are now linted in CI too.
 - `--export`/`--import` were renamed `--export-to`/`--import-from` in 0.6.0 without a changelog entry; README, FEATURES, and AGENTS now name the real flags.
@@ -34,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **CI's expected test count is derived, not hardcoded**: `scripts/expected-test-count.sh` counts test attributes in `src/` minus ignored ones. Removing a test still fails CI; adding one no longer needs a manual number bump.
 - **`deny.toml` license allowlist trimmed** to the licenses actually present in the dependency tree (six unused allowances removed).
 - **The event-stream handshake is one function**: `subscribe_event_stream` and `--protocol-probe` each carried their own copy of "open the socket, request the event stream, validate the reply"; both now call `request_event_stream` (`src/save.rs`). No behavior change. The duplication was found by jscpd.
-- **The devshell carries the tools BuildFlow runs for this repo**: lychee, vulnix, cargo-machete and the Python linters (bandit, mypy, pyupgrade, ruff, vulture). BuildFlow now runs the flake-locked versions instead of falling back to unpinned `nix run nixpkgs#…` copies with a `binary X not in project devShell` warning on each.
+- **The devshell carries the tools BuildFlow runs for this repo**: lychee, codespell, vulnix, cargo-machete and the Python linters (bandit, mypy, pyupgrade, ruff, vulture). BuildFlow now runs the flake-locked versions instead of falling back to unpinned `nix run nixpkgs#…` copies with a `binary X not in project devShell` warning on each.
 - **`shell.nix` uses `nixfmt` instead of the deprecated `nixfmt-rfc-style` alias** (same formatter), which removes the `evaluation warning: nixfmt-rfc-style is now the same as pkgs.nixfmt` that every `nix develop` printed.
 - **CI checks Nix formatting with the devshell's `nixfmt`** (pinned by `flake.lock`) over the tracked `.nix` files. It ran `nix run nixpkgs#nixfmt-rfc-style -- --check ./`: a deprecated alias, a directory argument nixfmt 1.5 deprecates, and a tool version that followed the runner's nixpkgs instead of the lock.
 - **`scripts/md-table-realign.py` produces tables dprint leaves alone.** It padded separator cells with spaces and let a separator widen its column (a `#` column with a `10` row came out one column too wide), so the next BuildFlow format pass rewrote what it had just aligned. It now follows dprint's markdown plugin (0.22.1): a column is as wide as its widest cell and never narrower than its separator needs, the separator is rendered to that width, and a table is a run of pipe lines whose second row is the separator (any other run is paragraph text). Verified in both orders against dprint over every Markdown file of the repo and 400 random tables per run.
@@ -42,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **The link check no longer depends on gnu.org**: `www.gnu.org` is ignored in `.lycheeignore` (as fsf.org already was). The site rate-limits this machine: its two GPL links in `LICENSE.md` answered 429 or timed out, so one BuildFlow run in two ended with two lychee warnings for files that had not changed. No other document links there, and the throttle block in `lychee.toml` went with them.
 - **CI was red on every Checks run from 2026-11-06 through 2026-12-05 with zero relevant repo changes**: the Checks workflow still installed PipeWire from a third-party PPA inherited from the upstream fork, and `ubuntu-latest` moving to 26.04 made that PPA 404. The crate has no PipeWire dependency; the step is removed.
 - **CI then went red again on clippy**: Rust 1.100's clippy denies `map(_).unwrap_or_default()` under pedantic (`src/terminal.rs`), and flagged seven needless `.to_string()` allocations in test assertions. Both fixed; the local clippy (1.99) did not see the first one, which is why the toolchain is now logged in CI.
 - **The CI test-count step died before it could explain itself**: when no `passed` line matched, the `grep` in the count extraction failed under the shell's `pipefail` and the job ended without the `Test count dropped` annotation. The extraction now tolerates an empty match, so a dropped test always prints the explicit error.
