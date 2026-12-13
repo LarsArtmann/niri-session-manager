@@ -35,10 +35,11 @@ bundles), so a realigned table is left alone by the next `dprint fmt` run:
 
 Where the two tools part ways on purpose, the script keeps the text: a row
 with more cells than the header is left as written (dprint drops the excess
-cells) and reported on stderr. Shapes it hands to dprint untouched because
-they are malformed for markdownlint first: a table without a leading pipe,
-one inside a quotation or a list, one that directly follows a paragraph line,
-and a missing newline at the end of the file.
+cells) and reported on stderr. Shapes it hands to dprint because they are
+malformed for markdownlint first: a table without a leading pipe, one inside
+a quotation or a list, and one that directly follows a paragraph line. What
+dprint does outside tables (blank lines around blocks, fence markers, the
+newline at the end of a file) is not this script's job.
 
 `--self-test` compares the script with golden tables captured from that
 dprint plugin and exits non-zero on the first disagreement.
@@ -50,11 +51,12 @@ import unicodedata
 from pathlib import Path
 
 CODE_INDENT = 4
+BLANK = " \t\n\r\v\f"
 LIST_MARKER = re.compile(r"(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)")
 THEMATIC_BREAK = re.compile(r"([-*_])(?:[ \t]*\1){2,}[ \t]*$")
 FENCE = re.compile(r"(`{3,}|~{3,})")
 ATX_HEADING = re.compile(r"#{1,6}(?:[ \t]|$)")
-HTML_BLOCK = re.compile(r"<(?:[A-Za-z][A-Za-z0-9-]*|/|!|?)")
+HTML_BLOCK = re.compile(r"<[A-Za-z!/?]")
 
 
 def char_width(char: str) -> int:
@@ -92,10 +94,12 @@ def escaped_at(text: str, index: int) -> bool:
 
 
 def cells_of(line: str) -> list[str]:
-    """A row's cells: the outer pipes are optional, inner unescaped pipes split."""
-    text = line.strip()
-    if text.startswith("|"):
-        text = text[1:]
+    """A row's cells: trailing whitespace and a trailing hard-line-break
+    backslash go, the outer pipes are optional, inner unescaped pipes split."""
+    text = line.strip(BLANK)
+    if text.endswith("\\") and not escaped_at(text, len(text) - 1):
+        text = text[:-1]
+    text = text.removeprefix("|")
     if text.endswith("|") and not escaped_at(text, len(text) - 1):
         text = text[:-1]
     cells: list[str] = []
@@ -112,7 +116,8 @@ def cells_of(line: str) -> list[str]:
 
 def is_delimiter(cells: list[str]) -> bool:
     return all(
-        "-" in text and set(text) <= set("-: ") for text in (cell.strip() for cell in cells)
+        "-" in text and set(text) <= set("-: ")
+        for text in (cell.strip(BLANK) for cell in cells)
     )
 
 
@@ -125,7 +130,7 @@ def column_alignments(delimiter: list[str]) -> list[tuple[str, bool]]:
     """
     columns = []
     for cell in delimiter:
-        text = cell.strip()
+        text = cell.strip(BLANK)
         colons = text.count(":")
         if colons == 0:
             columns.append(("left", False))
@@ -170,7 +175,7 @@ def column_widths(
     """Widest cell per column over the header and data rows, within the delimiter's minimum."""
     widths = []
     for index, (alignment, leading_colon) in enumerate(alignments):
-        widest = max(display_width(row[index].strip()) for row in [header, *rows])
+        widest = max(display_width(row[index].strip(BLANK)) for row in [header, *rows])
         widths.append(max(widest, minimum_width(alignment, leading_colon)))
     return widths
 
@@ -184,11 +189,13 @@ def render(
     if is_delimiter_row:
         padded = [
             delimiter_cell(cell, width, alignment, leading_colon)
-            for cell, width, (alignment, leading_colon) in zip(cells, widths, alignments)
+            for cell, width, (alignment, leading_colon) in zip(
+                cells, widths, alignments
+            )
         ]
     else:
         padded = [
-            pad(cell.strip(), width, alignment)
+            pad(cell.strip(BLANK), width, alignment)
             for cell, width, (alignment, _) in zip(cells, widths, alignments)
         ]
     return "|" + "|".join(" " + cell + " " for cell in padded) + "|"
@@ -201,13 +208,14 @@ def realign_table(rows: list[list[str]]) -> list[str]:
     alignments = column_alignments(block[1])
     widths = column_widths(block[0], block[2:], alignments)
     return [
-        render(cells, widths, alignments, index == 1) for index, cells in enumerate(block)
+        render(cells, widths, alignments, index == 1)
+        for index, cells in enumerate(block)
     ]
 
 
 def fence_marker(line: str) -> tuple[str, int] | None:
     """The fence a line opens or closes: (fence character, marker length)."""
-    stripped = line.strip()
+    stripped = line.strip(BLANK)
     match = FENCE.match(stripped)
     if not match:
         return None
@@ -219,12 +227,12 @@ def fence_marker(line: str) -> tuple[str, int] | None:
 
 def ends_block_above(previous: str) -> bool:
     """Whether the line above a table can hold no paragraph to continue."""
-    stripped = previous.strip()
+    stripped = previous.strip(BLANK)
     if indent_of(previous) < CODE_INDENT:
         if ATX_HEADING.match(stripped) or THEMATIC_BREAK.fullmatch(stripped):
             return True
         marker = fence_marker(previous)
-        if marker and not stripped[marker[1] :].strip():
+        if marker and not stripped[marker[1] :].strip(BLANK):
             return True
     return not stripped
 
@@ -246,7 +254,7 @@ def opens_table(lines: list[str], index: int) -> bool:
     header_line = lines[index]
     if indent_of(header_line) >= CODE_INDENT:
         return False
-    if not header_line.strip().startswith("|") or header_line.endswith("  "):
+    if not header_line.strip(BLANK).startswith("|"):
         return False
     if index > 0 and not ends_block_above(lines[index - 1]):
         return False
@@ -270,7 +278,7 @@ def realign(text: str, warnings: list[str] | None = None) -> str:
                 marker
                 and marker[0] == fence[0]
                 and marker[1] >= fence[1]
-                and not line.strip()[marker[1] :].strip()
+                and not line.strip(BLANK)[marker[1] :].strip(BLANK)
             ):
                 fence = None
             index += 1
@@ -286,7 +294,7 @@ def realign(text: str, warnings: list[str] | None = None) -> str:
             continue
         end = index + 2
         while end < len(lines):
-            stripped = lines[end].strip()
+            stripped = lines[end].strip(BLANK)
             if not stripped or starts_block(stripped):
                 break
             end += 1
@@ -308,6 +316,276 @@ def realign(text: str, warnings: list[str] | None = None) -> str:
 # Cases whose name ends in "(kept)" are the deliberate divergences named in the
 # module docstring: the expected text is the script's own, dprint rewrites them.
 GOLDEN: list[tuple[str, str, str]] = [
+    (
+        'wide-content',
+        '# Title\n\n| Name | Value |\n| --- | --- |\n| x | 1 |\n| a longer name | 42 |\n\nAfter.\n',
+        '# Title\n\n| Name          | Value |\n| ------------- | ----- |\n| x             | 1     |\n| a longer name | 42    |\n\nAfter.\n',
+    ),
+    (
+        'narrow-number-column',
+        '| # | Task |\n| --- | --- |\n| 1 | one |\n| 10 | ten |\n',
+        '| #  | Task |\n| -- | ---- |\n| 1  | one  |\n| 10 | ten  |\n',
+    ),
+    (
+        'alignment-markers',
+        '| Left | Right | Center | Plain |\n| :--- | ---: | :---: | --- |\n| a | b | c | d |\n| longer | 12 | x | 1234 |\n',
+        '| Left   | Right | Center | Plain |\n| :----- | ----: | :----: | ----- |\n| a      |     b |   c    | d     |\n| longer |    12 |   x    | 1234  |\n',
+    ),
+    (
+        'alignment-markers-narrow',
+        '| c | r |\n| :---: | ---: |\n| x | y |\n',
+        '|  c  |  r |\n| :-: | -: |\n|  x  |  y |\n',
+    ),
+    (
+        'escaped-pipe',
+        '| Flag | Meaning |\n| --- | --- |\n| `a\\|b` | literal pipe |\n',
+        '| Flag   | Meaning      |\n| ------ | ------------ |\n| `a\\|b` | literal pipe |\n',
+    ),
+    (
+        'escaped-trailing-pipe',
+        '| Flag |\n| --- |\n| a \\| |\n',
+        '| Flag |\n| ---- |\n| a \\| |\n',
+    ),
+    (
+        'empty-cells',
+        '| A | B | C |\n| --- | --- | --- |\n|  | x |  |\n| filled |  | yes |\n',
+        '| A      | B | C   |\n| ------ | - | --- |\n|        | x |     |\n| filled |   | yes |\n',
+    ),
+    (
+        'wide-characters',
+        '| 記号 | Emoji |\n| --- | --- |\n| 日本語 | 🚀 |\n| ab | ok |\n',
+        '| 記号   | Emoji |\n| ------ | ----- |\n| 日本語 | 🚀    |\n| ab     | ok    |\n',
+    ),
+    (
+        'not-a-table',
+        '| a | b |\n| c | d |\n\n| e | f |\n| g | h |\n',
+        '| a | b |\n| c | d |\n\n| e | f |\n| g | h |\n',
+    ),
+    (
+        'table-in-fence',
+        '```text\n| a | b |\n| --- | --- |\n| 1 | 2 |\n```\n',
+        '```text\n| a | b |\n| --- | --- |\n| 1 | 2 |\n```\n',
+    ),
+    (
+        'already-aligned',
+        '| Key | Value |\n| --- | ----- |\n| a   | 1     |\n| bb  | 22    |\n',
+        '| Key | Value |\n| --- | ----- |\n| a   | 1     |\n| bb  | 22    |\n',
+    ),
+    (
+        'colon-in-the-middle',
+        '| a | b |\n| --- | -:- |\n| 1 | 22 |\n',
+        '| a |  b |\n| - | -: |\n| 1 | 22 |\n',
+    ),
+    (
+        'two-leading-colons',
+        '| a | b |\n| --- | ::- |\n| 1 | 22 |\n',
+        '| a |  b  |\n| - | :-: |\n| 1 | 22  |\n',
+    ),
+    (
+        'delimiter-cell-without-dash',
+        '| a | b |\n| --- | :: |\n| 1 | 22 |\n',
+        '| a | b |\n| --- | :: |\n| 1 | 22 |\n',
+    ),
+    (
+        'delimiter-cell-count-differs',
+        '| a | b |\n| --- |\n| 1 | 2 |\n',
+        '| a | b |\n| --- |\n| 1 | 2 |\n',
+    ),
+    (
+        'row-with-fewer-cells',
+        '| a | b |\n| --- | --- |\n| 1 |\n| 1 | 2 |\n',
+        '| a | b |\n| - | - |\n| 1 |   |\n| 1 | 2 |\n',
+    ),
+    (
+        'four-space-indent-is-code',
+        '    | a | b |\n    | --- | --- |\n    | 1 | 2 |\n',
+        '    | a | b |\n    | --- | --- |\n    | 1 | 2 |\n',
+    ),
+    (
+        'two-space-indent-is-a-table',
+        '  | a | b |\n  | --- | --- |\n  | 1 | 2 |\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n',
+    ),
+    (
+        'trailing-space-on-a-row',
+        '| a | b |\n| --- | --- |\n| 1 | 2 | \n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n',
+    ),
+    (
+        'trailing-spaces-on-the-header',
+        '| a | b |   \n| --- | --- |\n| 1 | 2 |\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n',
+    ),
+    (
+        'trailing-backslash-on-a-row',
+        '| a | b |\n| --- | --- |\n| 1 | 2 |\\\n| 3 | 4 |\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n| 3 | 4 |\n',
+    ),
+    (
+        'outer-pipes-optional',
+        '| a | b\n| --- | ---\n| 1 | 2\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n',
+    ),
+    (
+        'text-line-continues-the-table',
+        '| a | b |\n| --- | --- |\n| 1 | 2 |\ntext\n',
+        '| a    | b |\n| ---- | - |\n| 1    | 2 |\n| text |   |\n',
+    ),
+    (
+        'link-reference-line-continues-the-table',
+        '| a | b |\n| --- | --- |\n| 1 | 2 |\n[ref]: /u\n',
+        '| a         | b |\n| --------- | - |\n| 1         | 2 |\n| [ref]: /u |   |\n',
+    ),
+    (
+        'heading-ends-the-table',
+        '| a | b |\n| --- | --- |\n| 1 | 2 |\n# x\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n# x\n',
+    ),
+    (
+        'list-item-ends-the-table',
+        '| a | b |\n| --- | --- |\n| 1 | 2 |\n- a\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n- a\n',
+    ),
+    (
+        'thematic-break-ends-the-table',
+        '| a | b |\n| --- | --- |\n| 1 | 2 |\n---\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n---\n',
+    ),
+    (
+        'html-line-ends-the-table',
+        '| a | b |\n| --- | --- |\n| 1 | 2 |\n<div>x</div>\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n<div>x</div>\n',
+    ),
+    (
+        'table-after-a-heading',
+        '# H\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n',
+        '# H\n\n| a | b |\n| - | - |\n| 1 | 2 |\n',
+    ),
+    (
+        'table-right-after-a-heading',
+        '# H\n| a | b |\n| --- | --- |\n| 1 | 2 |\n',
+        '# H\n| a | b |\n| - | - |\n| 1 | 2 |\n',
+    ),
+    (
+        'table-after-a-thematic-break',
+        '---\n| a | b |\n| --- | --- |\n| 1 | 2 |\n',
+        '---\n| a | b |\n| - | - |\n| 1 | 2 |\n',
+    ),
+    (
+        'fence-closer-with-text-keeps-the-fence',
+        '```text\n``` not the end\n| a   | b |\n| --- | - |\n| 1 | 2 |\n```\n\n| c | d |\n| --- | --- |\n| 3 | 4 |\n',
+        '```text\n``` not the end\n| a   | b |\n| --- | - |\n| 1 | 2 |\n```\n\n| c | d |\n| - | - |\n| 3 | 4 |\n',
+    ),
+    (
+        'two-tables',
+        '| a | b |\n| --- | --- |\n| 1 | 2 |\n\n| ccc | d |\n| --- | --- |\n| 3 | 444 |\n',
+        '| a | b |\n| - | - |\n| 1 | 2 |\n\n| ccc | d   |\n| --- | --- |\n| 3   | 444 |\n',
+    ),
+    (
+        'width-tab',
+        '| Sample | Note |\n| --- | --- |\n| 1\t2 | x |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| 1\t2     | x    |\n',
+    ),
+    (
+        'width-joined-by-zwj',
+        '| Sample | Note |\n| --- | --- |\n| 👨\u200d👩\u200d👧 | x |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| 👨\u200d👩\u200d👧 | x    |\n',
+    ),
+    (
+        'width-zero-width-space',
+        '| Sample | Note |\n| --- | --- |\n| a\u200bb | x |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| a\u200bb     | x    |\n',
+    ),
+    (
+        'width-soft-hyphen',
+        '| Sample | Note |\n| --- | --- |\n| a\xadb | x |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| a\xadb    | x    |\n',
+    ),
+    (
+        'width-keycap',
+        '| Sample | Note |\n| --- | --- |\n| 1️⃣ | x |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| 1️⃣      | x    |\n',
+    ),
+    (
+        'width-tag-emoji',
+        '| Sample | Note |\n| --- | --- |\n| 🏴\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f | x |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| 🏴\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f     | x    |\n',
+    ),
+    (
+        'ideographic-space-is-cell-content',
+        '| Sample | Note |\n| --- | --- |\n| \u3000x | n |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| \u3000x    | n    |\n',
+    ),
+    (
+        'no-break-space-is-cell-content',
+        '| S | N |\n| --- | --- |\n| \xa0x | n |\n',
+        '| S  | N |\n| -- | - |\n| \xa0x | n |\n',
+    ),
+    (
+        'vertical-tab-is-trimmed',
+        '| S | N |\n| --- | --- |\n| \x0bx | n |\n',
+        '| S | N |\n| - | - |\n| x | n |\n',
+    ),
+    (
+        'space-before-the-pipe-is-not-a-row',
+        '\xa0| S | N |\n\xa0| --- | --- |\n\xa0| ab | n |\n',
+        '\xa0| S | N |\n\xa0| --- | --- |\n\xa0| ab | n |\n',
+    ),
+    (
+        'space-after-the-pipe-is-not-a-row',
+        '| S | N |\u3000\n| --- | --- |\u3000\n| ab | n |\u3000\n',
+        '| S | N |\u3000\n| --- | --- |\u3000\n| ab | n |\u3000\n',
+    ),
+    (
+        'width-combining-vowel-sign',
+        '| Sample | Note |\n| --- | --- |\n| का | x |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| का     | x    |\n',
+    ),
+    (
+        'width-spacing-mark',
+        '| Sample | Note |\n| --- | --- |\n| कःकःकः | x |\n',
+        '| Sample | Note |\n| ------ | ---- |\n| कःकःकः | x    |\n',
+    ),
+    (
+        'tilde-fence (kept)',
+        '~~~\n| a   | b |\n| --- | - |\n| 1 | 2 |\n~~~\n',
+        '~~~\n| a   | b |\n| --- | - |\n| 1 | 2 |\n~~~\n',
+    ),
+    (
+        'indented-fence (kept)',
+        '  ```\n| a   | b |\n| --- | - |\n| 1 | 2 |\n  ```\n',
+        '  ```\n| a   | b |\n| --- | - |\n| 1 | 2 |\n  ```\n',
+    ),
+    (
+        'table-after-a-paragraph-line (kept)',
+        'Text that runs on.\n| a   | b |\n| --- | - |\n| 1 | 2 |\n',
+        'Text that runs on.\n| a   | b |\n| --- | - |\n| 1 | 2 |\n',
+    ),
+    (
+        'table-without-a-leading-pipe (kept)',
+        'a | b\n-- | --\n1 | 2\n',
+        'a | b\n-- | --\n1 | 2\n',
+    ),
+    (
+        'table-in-a-quotation (kept)',
+        '> | a | b |\n> | --- | --- |\n> | 1 | 2 |\n',
+        '> | a | b |\n> | --- | --- |\n> | 1 | 2 |\n',
+    ),
+    (
+        'row-with-more-cells-than-the-header (kept)',
+        '| a | b |\n| --- | --- |\n| 1 | 2 | 3 |\n| 1 | 2 |\n',
+        '| a | b |\n| --- | --- |\n| 1 | 2 | 3 |\n| 1 | 2 |\n',
+    ),
+    (
+        'tab-indented-table (kept)',
+        '\t| a | b |\n\t| --- | --- |\n\t| 1 | 2 |\n',
+        '\t| a | b |\n\t| --- | --- |\n\t| 1 | 2 |\n',
+    ),
+    (
+        'no-newline-at-the-end (kept)',
+        '| # | Task |\n| --- | --- |\n| 1 | one |\n| 10 | ten |',
+        '| #  | Task |\n| -- | ---- |\n| 1  | one  |\n| 10 | ten  |',
+    ),
 ]
 # --- end of golden tables ---
 
