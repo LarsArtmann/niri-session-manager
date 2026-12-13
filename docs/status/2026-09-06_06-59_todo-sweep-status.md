@@ -147,51 +147,51 @@ Prioritized; grouped; each is bounded.
 ~~3. Verify the **CI run with rust-cache** goes green (first real run proves the new step + SHA pin).~~ done — rust-cache is SHA-pinned in checks.yml; first green run 34990898129 (2026-09-15)
 ~~4. Add `actionlint` (or `nix run nixpkgs#actionlint`) for `checks.yml` syntax/lint.~~ done — actionlint step in checks.yml; CHANGELOG [Unreleased]
 ~~5. Re-run `restore_burst` benchmark; refresh `docs/benchmarks/restore-burst.md` numbers post-changes.~~ done — docs/benchmarks/restore-burst.md records the 2026-09-15 and 2026-09-16 re-runs
-6. Real-hardware **soak test**: reactive saves + idempotent restore as the daily driver for a week (user-run; provide a checklist). **→ routed to TODO_LIST, the live-desktop proof row (week-long daily-driver soak)**
+6. ~~Real-hardware **soak test**: reactive saves + idempotent restore as the daily driver for a week (user-run; provide a checklist).~~ **→ routed to TODO_LIST, the live-desktop proof row (week-long daily-driver soak)**
 ~~7. Smoke the systemd stop path on hardware: SIGTERM on an idle desktop must exit < ~6s (proves the graceful shutdown fix where it matters).~~ done — 36-minute live run on 2026-09-16: clean SIGTERM, final save, exit within 3s
 
 **Test coverage gaps found this session (P1)**
 ~~8. Fake server: **stream-death injection** (drop/EOF the event connection on demand).~~ done — `close_next_event_stream_after` and `kill_next_event_streams` in src/fake_niri.rs
 ~~9. Test: reconnect after stream death — backoff doubles across consecutive quick deaths (8).~~ done — `reconnect_backoff_doubles_and_caps` (src/tests.rs) and `rapid_stream_deaths_engage_periodic_fallback_saves`
 ~~10. Test: healthy stream (≥5s) resets backoff to 1s (8).~~ done — `reconnect_backoff_resets_after_a_healthy_stream`; seam `reconnect_delay_after` in src/save.rs
-11. Test: shutdown via **sender drop** (no explicit send) still stops the loop. **→ routed to TODO_LIST, the save-loop test gaps row**
-12. Test: event burst during debounce produces exactly one save (coalescing assertion via backup count). **→ routed to TODO_LIST, the save-loop test gaps row**
+11. ~~Test: shutdown via **sender drop** (no explicit send) still stops the loop.~~ **→ routed to TODO_LIST, the save-loop test gaps row**
+12. ~~Test: event burst during debounce produces exactly one save (coalescing assertion via backup count).~~ **→ routed to TODO_LIST, the save-loop test gaps row**
 ~~13. Test: `reactive_save_session` wrapper rejects/uses `save_interval` math (wrapper ↔ core contract).~~ done — `fallback_interval` in src/save.rs is unit-tested (minutes, zero clamped)
-14. Test: shutdown **grace expiry** path — task wedged → abort → final save still runs. **→ routed to TODO_LIST, the save-loop test gaps row**
+14. ~~Test: shutdown **grace expiry** path — task wedged → abort → final save still runs.~~ **→ routed to TODO_LIST, the save-loop test gaps row**
 ~~15. Test: refused stream _never_ writes garbage (fallback saves stay valid JSON).~~ done — `polling_fallback_saves_when_event_stream_refused_then_recovers` now parses the fallback save as a session
 ~~16. Enable `clippy.toml` test allowances + run `cargo clippy --all-features --tests` in CI (kills lint-dark test code).~~ done — scoped `#![allow(...)]` in the three test modules; CI lints `--all-targets` on both legs
 ~~17. CI: `-D warnings` for rustc on the pinned nightly (catches unused-assignment class flaws).~~ **Superseded — `[lints.clippy]` in Cargo.toml.**
-18. Consider a stress/property test: N concurrent restores against the fake → idempotency invariants hold. **→ routed to TODO_LIST, the save-loop test gaps row**
+18. ~~Consider a stress/property test: N concurrent restores against the fake → idempotency invariants hold.~~ **→ routed to TODO_LIST, the save-loop test gaps row**
 
 **Code quality (P1–P2)**
 ~~19. Move `spawn_single_window`'s blocking niri I/O to `spawn_blocking` (or async client).~~ done — `niri_send` runs the socket round-trip on `spawn_blocking` (src/ipc.rs); CHANGELOG [0.6.0]
 ~~20. File upstream niri-ipc issue/PR: expose fd / accept a `UnixStream` / return a shutdown handle (follows verify-before-filing; removes our protocol fork).~~ **Superseded — the raw `UnixStream` IPC client with its own framing and timeouts (src/ipc.rs).**
 ~~21. Deduplicate the fallback-loop warn/fallback config formatting (two warn! sites share the "…min" message).~~ done — the fallback minutes are computed once per loop pass (`fallback_min` in src/save.rs); both warnings use it
-22. Introduce a named shutdown-token type (newtype over `watch::Receiver<bool>` or tokio-util `CancellationToken`). **→ routed to TODO_LIST, the typed shutdown token row**
+22. ~~Introduce a named shutdown-token type (newtype over `watch::Receiver<bool>` or tokio-util `CancellationToken`).~~ **→ routed to TODO_LIST, the typed shutdown token row**
 ~~23. Review `SAVE_TASK_SHUTDOWN_GRACE` vs systemd `TimeoutStopSec` interaction; document expected stop latency in module.nix comments.~~ done — module.nix documents the stop budget against systemd's default TimeoutStopSec; README "On systemctl stop"
 ~~24. Consider exposing health-check info about the save loop (last save age already there; add "event stream state" if cheap).~~ **Superseded — `--protocol-probe` for live stream state; `--health-check` gained layout coverage and staleness.**
 ~~25. main.rs module split (dedicated changeset, per the deliberate call): types / restore / save / cli.~~ done — module split shipped in 0.6.0: src/{config,ipc,session,terminal,restore,save}.rs
 ~~26. After split: move the corresponding in-file unit tests with their modules; keep `cargo test` count green.~~ done — unit tests live in src/tests.rs; CI's floor comes from scripts/expected-test-count.sh
 
 **Upstream watch / features (P2)**
-27. Evaluate `focus_timestamp` (niri-ipc v25.11, already in our pinned crate) for smarter focus restoration (tie-break most recent). **→ routed to ROADMAP Open Questions Q7 (focus tie-break policy)**
+27. ~~Evaluate `focus_timestamp` (niri-ipc v25.11, already in our pinned crate) for smarter focus restoration (tie-break most recent).~~ **→ routed to ROADMAP Open Questions Q7 (focus tie-break policy)**
 ~~28. Design **session-format v5**: capture `WindowLayout` (size/scroll position) with serde aliases + property tests (extend the round-trip/legacy-alias suite).~~ done — `SESSION_FORMAT_VERSION = 5`, `SavedWindowLayout`, round-trip proptests (src/tests.rs)
-29. Investigate restore-time use of geometry: `Action::SetWindowWidth/Height` (does restore want sizes at all in a scrolling layout? write the analysis down either way). **→ routed to TODO_LIST, the layout-geometry row**
-30. Evaluate niri overview-state IPC (v25.05) for anything session-relevant. **→ routed to ROADMAP Theme 1 (overview-state IPC idea)**
-31. Re-verify the "no native niri session support" non-goal on the next major niri release (v26.04 checked last). **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
-32. Duplicate-window dedup on save (ROADMAP idea). **→ routed to ROADMAP Theme 1 (duplicate-window dedup on save)**
+29. ~~Investigate restore-time use of geometry: `Action::SetWindowWidth/Height` (does restore want sizes at all in a scrolling layout? write the analysis down either way).~~ **→ routed to TODO_LIST, the layout-geometry row**
+30. ~~Evaluate niri overview-state IPC (v25.05) for anything session-relevant.~~ **→ routed to ROADMAP Theme 1 (overview-state IPC idea)**
+31. ~~Re-verify the "no native niri session support" non-goal on the next major niri release (v26.04 checked last).~~ **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
+32. ~~Duplicate-window dedup on save (ROADMAP idea).~~ **→ routed to ROADMAP Theme 1 (duplicate-window dedup on save)**
 ~~33. Spawn-timeout exponential backoff in restore retry (ROADMAP idea).~~ done — `next_retry_delay` in src/restore.rs; `retry_backoff_starts_at_the_base_and_caps`
-34. Config hot-reload via inotify (ROADMAP idea). **→ routed to ROADMAP Theme 1 (config hot-reload via file watching)**
-35. Per-app restore delay tuning / `--migrate` command (ROADMAP ideas). **→ routed to ROADMAP Theme 1 (per-app restore delay, `--migrate`)**
+34. ~~Config hot-reload via inotify (ROADMAP idea).~~ **→ routed to ROADMAP Theme 1 (config hot-reload via file watching)**
+35. ~~Per-app restore delay tuning / `--migrate` command (ROADMAP ideas).~~ **→ routed to ROADMAP Theme 1 (per-app restore delay, `--migrate`)**
 
 **Ops / Nix / CI (P2–P3)**
-36. Soak-test gating: add a `--save-once`-based cron/timer dry-run check for the soak week (cheap signal while user drives). **→ routed to ROADMAP Theme 3 (soak gating idea)**
-37. `nix flake check --all-systems` (aarch64) (ROADMAP). **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
-38. Cross-platform CI job: macOS build-only (proc module is linux-gated) (ROADMAP). **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
-39. Review journald log volume: per-window restore info lines (ROADMAP). **→ routed to ROADMAP Theme 1 (journald log-volume review)**
-40. Decide third-party-CI-action policy (rust-cache vs Nix-native caching only) — see questions. **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy)**
+36. ~~Soak-test gating: add a `--save-once`-based cron/timer dry-run check for the soak week (cheap signal while user drives).~~ **→ routed to ROADMAP Theme 3 (soak gating idea)**
+37. ~~`nix flake check --all-systems` (aarch64) (ROADMAP).~~ **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
+38. ~~Cross-platform CI job: macOS build-only (proc module is linux-gated) (ROADMAP).~~ **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
+39. ~~Review journald log volume: per-window restore info lines (ROADMAP).~~ **→ routed to ROADMAP Theme 1 (journald log-volume review)**
+40. ~~Decide third-party-CI-action policy (rust-cache vs Nix-native caching only) — see questions.~~ **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy)**
 ~~41. Consider cargo-audit/cargo-deny freshness: the parallel session added both to shell.nix — confirm CI's cargo-deny invocation covers the same deny.toml (it does today; re-check after their changes settle).~~ done — checks.yml runs `cargo-deny -- check advisories licenses bans sources` against the repo's deny.toml
-42. Add `.markdownlint`/lychee runs from the parallel session into CI if they're meant to be enforced (they're configured but CI doesn't call them). **→ routed to ROADMAP Theme 4 (lychee link checking in CI)**
+42. ~~Add `.markdownlint`/lychee runs from the parallel session into CI if they're meant to be enforced (they're configured but CI doesn't call them).~~ **→ routed to ROADMAP Theme 4 (lychee link checking in CI)**
 
 **Docs (P3)**
 ~~43. README: graceful-shutdown line + expected stop latency.~~ done — README documents the SIGTERM stop sequence and its time budget
@@ -202,7 +202,7 @@ Prioritized; grouped; each is bounded.
 ~~48. Record this session's three near-misses in AGENTS "session rules" (already partially done) — add the warning-gating rule.~~ done — AGENTS session rules gained the warning-gating rule ("A warning is a finding", 2026-12-12)
 
 **Park / explicitly not now**
-49. tokio-util dependency for cancellation tokens — only if #22's newtype feels insufficient. **→ routed to TODO_LIST, the typed shutdown token row**
+49. ~~tokio-util dependency for cancellation tokens — only if #22's newtype feels insufficient.~~ **→ routed to TODO_LIST, the typed shutdown token row**
 ~~50. Publishing to crates.io / DMS integration — stay parked per ROADMAP non-goals.~~ **Won't implement — ROADMAP Non-goals parks crates.io publishing and DMS integration.**
 
 ## g) QUESTIONS I CANNOT ANSWER MYSELF

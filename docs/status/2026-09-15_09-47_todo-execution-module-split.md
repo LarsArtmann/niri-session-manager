@@ -300,31 +300,31 @@ ones I would do first.
 ~~11. **Soak-test harness**: scripted checklist or helper for real-hardware reactive-save~~ **Superseded — `scripts/soak-test.sh` (phases A, B and C).**
 verification (blocked on your input for how it should run).
 ~~12. **Final focus pass** after all spawns settle — fixes the logged focus-steal race. (Low)~~ done — single final focus pass after all spawns settle (`SpawnOutcome`, `spawn_windows` in src/restore.rs); CHANGELOG [0.6.0]
-13. **Apply captured v5 geometry at restore** — decide resize vs. column-index navigation first. **→ routed to TODO_LIST, the layout-geometry row**
+13. ~~**Apply captured v5 geometry at restore** — decide resize vs. column-index navigation first.~~ **→ routed to TODO_LIST, the layout-geometry row**
 (Medium, gated on soak)
-14. **Terminal ground truth**: mark must-not-regress profiles. (blocked on your input) **→ routed to ROADMAP Open Questions Q3 (terminal ground truth)**
+14. ~~**Terminal ground truth**: mark must-not-regress profiles. (blocked on your input)~~ **→ routed to ROADMAP Open Questions Q3 (terminal ground truth)**
 ~~15. **`--retry-base-delay` rename** (or documented acceptance of the current name) before SystemNix~~ **Superseded — clap doc comments on `--retry-delay` in src/config.rs; the flag name is kept.**
 pins behavior. (Low, consumer-visible)
 ~~16. **Surface geometry coverage** in `--health-check` (e.g. "N of M windows carry layout"). (Low)~~ done — `session_file_summary` in src/main.rs reports layout coverage; test `session_file_summary_reports_count_layout_coverage_and_age`
-17. **`--migrate` command** to explicitly rewrite session files to the newest format. (Low–Medium) **→ routed to ROADMAP Theme 1 (`--migrate` command)**
-18. **Config hot-reload via inotify** (ROADMAP). (Medium) **→ routed to ROADMAP Theme 1 (config hot-reload via file watching)**
-19. **Per-app restore delay tuning** (ROADMAP). (Medium) **→ routed to ROADMAP Theme 1 (per-app restore delay tuning)**
-20. **SSH suspend guard integration** (ROADMAP). (Medium) **→ routed to ROADMAP Theme 1 (SSH suspend guard integration)**
-21. **journald log-volume review** — per-window restore lines can be noisy. (Low) **→ routed to ROADMAP Theme 1 (journald log-volume review)**
-22. **Cross-platform CI job** (macOS build-only; proc module is linux-gated). (Medium) **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
-23. **`nix flake check --all-systems`** (aarch64). (Low) **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
-24. **Debounce constant exposure/config** (`SAVE_DEBOUNCE_SECS = 2` is hard-coded). (Low) **→ routed to ROADMAP Theme 2 (save debounce as a config knob)**
-25. **Event-flood safety valve** in the save loop (cap saves/sec under churn). (Medium) **→ routed to ROADMAP Theme 2 (event-flood safety valve)**
-26. **Export/import scope decision**: include the restore marker? document what is excluded. (Low) **→ routed to ROADMAP Theme 3 (export/import scope)**
-27. **Backup compression** or retention policy review. (Low) **→ routed to ROADMAP Theme 3 (backup compression or retention-policy review)**
+17. ~~**`--migrate` command** to explicitly rewrite session files to the newest format. (Low–Medium)~~ **→ routed to ROADMAP Theme 1 (`--migrate` command)**
+18. ~~**Config hot-reload via inotify** (ROADMAP). (Medium)~~ **→ routed to ROADMAP Theme 1 (config hot-reload via file watching)**
+19. ~~**Per-app restore delay tuning** (ROADMAP). (Medium)~~ **→ routed to ROADMAP Theme 1 (per-app restore delay tuning)**
+20. ~~**SSH suspend guard integration** (ROADMAP). (Medium)~~ **→ routed to ROADMAP Theme 1 (SSH suspend guard integration)**
+21. ~~**journald log-volume review** — per-window restore lines can be noisy. (Low)~~ **→ routed to ROADMAP Theme 1 (journald log-volume review)**
+22. ~~**Cross-platform CI job** (macOS build-only; proc module is linux-gated). (Medium)~~ **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
+23. ~~**`nix flake check --all-systems`** (aarch64). (Low)~~ **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
+24. ~~**Debounce constant exposure/config** (`SAVE_DEBOUNCE_SECS = 2` is hard-coded). (Low)~~ **→ routed to ROADMAP Theme 2 (save debounce as a config knob)**
+25. ~~**Event-flood safety valve** in the save loop (cap saves/sec under churn). (Medium)~~ **→ routed to ROADMAP Theme 2 (event-flood safety valve)**
+26. ~~**Export/import scope decision**: include the restore marker? document what is excluded. (Low)~~ **→ routed to ROADMAP Theme 3 (export/import scope)**
+27. ~~**Backup compression** or retention policy review. (Low)~~ **→ routed to ROADMAP Theme 3 (backup compression or retention-policy review)**
 ~~28. **Session-dir permission documentation** (`$XDG_DATA_HOME/niri-session-manager`). (Low)~~ done — README "Storage" documents the session directory and file permissions
-29. **`--print-config` mode** for support/debugging. (Low) **→ routed to ROADMAP Theme 3 (`--print-config` mode)**
-30. **Per-window outcome summary log** at restore end. (Low) **→ routed to ROADMAP Theme 3 (per-window outcome summary at restore end)**
+29. ~~**`--print-config` mode** for support/debugging. (Low)~~ **→ routed to ROADMAP Theme 3 (`--print-config` mode)**
+30. ~~**Per-window outcome summary log** at restore end. (Low)~~ **→ routed to ROADMAP Theme 3 (per-window outcome summary at restore end)**
 ~~31. **Stale-marker pruning when the session file vanishes** — currently only boot-id-based. (Low)~~ done — `should_restore_on_boot` prunes stale markers; `vanishing_session_file_prunes_this_boots_marker`; `unreadable_boot_id_restores_and_leaves_the_marker_alone`
-32. **Multi-monitor soak**: output rename/reorder scenarios. (Medium) **→ routed to ROADMAP Theme 1 (multi-monitor soak scenarios)**
+32. ~~**Multi-monitor soak**: output rename/reorder scenarios. (Medium)~~ **→ routed to ROADMAP Theme 1 (multi-monitor soak scenarios)**
 ~~33. **Watch niri upstream IPC** for window-position application support. (Low, ongoing)~~ **Superseded — ROADMAP Theme 1: upstream exposed the layout, what remains is applying the captured geometry.**
 ~~34. **Forward-compat property test**: session JSON with unknown future keys still loads. (Low)~~ done — `session_json_with_unknown_future_keys_still_loads` (src/tests.rs)
-35. **Config TOML structural fuzzing** beyond arbitrary-input no-panic. (Low) **→ routed to ROADMAP Theme 4 (config TOML structural fuzzing)**
+35. ~~**Config TOML structural fuzzing** beyond arbitrary-input no-panic. (Low)~~ **→ routed to ROADMAP Theme 4 (config TOML structural fuzzing)**
 ~~36. **Corrupt-backup + valid-session interplay test.** (Low)~~ done — `valid_session_file_wins_over_corrupt_backups` (src/tests.rs)
 ~~37. **Marker-pruning test when `boot_id` is unreadable.** (Low)~~ done — `unreadable_boot_id_restores_and_leaves_the_marker_alone` (src/tests.rs)
 ~~38. **Extend the `--version` CI smoke** to a `--dry-run` no-op exit-code assertion. (Low)~~ done — CI dry-run smoke step in checks.yml
@@ -333,9 +333,9 @@ pins behavior. (Low, consumer-visible)
 ~~41. **AGENTS module-map drift**: drop the `~` counts or add a cheap check. (Low)~~ done — AGENTS.md no longer carries per-module line counts
 ~~42. **CHANGELOG release flow**: decide 0.5.1 vs 0.6.0 for `[Unreleased]` and bump Cargo.toml. (Low)~~ **Superseded — v0.6.0 (CHANGELOG [0.6.0], tag on origin).**
 ~~43. **Push v0.5.0** and notify SystemNix to pin. (blocked on you)~~ done — tag v0.5.0 is on origin (git ls-remote, 2026-12-12)
-44. **Per-task explicit commits** going forward (needs your authorization). (Low) **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
-45. **Doc-comment the remaining harness getters** for consistency with `window_app_id`. (Low) **→ routed to ROADMAP Theme 4 (doc comments for the remaining harness getters)**
-46. **Consider a broader harness window-accessor** if more tests need identity lookups. (Low) **→ routed to ROADMAP Theme 4 (broader harness window accessor)**
+44. ~~**Per-task explicit commits** going forward (needs your authorization). (Low)~~ **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
+45. ~~**Doc-comment the remaining harness getters** for consistency with `window_app_id`. (Low)~~ **→ routed to ROADMAP Theme 4 (doc comments for the remaining harness getters)**
+46. ~~**Consider a broader harness window-accessor** if more tests need identity lookups. (Low)~~ **→ routed to ROADMAP Theme 4 (broader harness window accessor)**
 ~~47. **Suite timing budget** note/guard (~16s; sleeps are the failure mode). (Low)~~ done — AGENTS.md records the suite's duration (about 40 s)
 ~~48. **Test-count assertion in CI** (fail if tests are silently dropped by a refactor — the split~~ **Superseded — `scripts/expected-test-count.sh` (derived floor, no number to bump).**
 proved this is a real risk: fn-diff was manual this time). (Low)

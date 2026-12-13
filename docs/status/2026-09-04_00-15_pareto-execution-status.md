@@ -101,7 +101,7 @@
 9. ~~M22: CI `--version` smoke step~~ done — the version-smoke step in checks.yml
 10. ~~M22: CI badge in README~~ done — the Checks badge at the top of README.md
 11. ~~M23: cargo-deny config + CI step~~ done — deny.toml and the cargo-deny step in checks.yml
-12. M23: docs-freshness CI job **→ routed to ROADMAP Open Questions Q9, the "Quality-tooling policy" question (the citations linter and markdownlint run in CI; the docs-gates battery does not)**
+12. ~~M23: docs-freshness CI job~~ **→ routed to ROADMAP Open Questions Q9, the "Quality-tooling policy" question (the citations linter and markdownlint run in CI; the docs-gates battery does not)**
 13. ~~M23: file:line citation linter for living docs~~ done — scripts/docs-citations.sh and its CI step
 14. ~~M15: cargo audit run + advisory triage~~ done — cargo-audit is clean (127 crates, 2026-12-12)
 15. ~~M15: dependency refresh report (proptest tree added zerocopy etc.)~~ **NOT-DO — no refresh report was written; cargo tree answers it on demand and the advisory gates run in CI and BuildFlow.**
@@ -128,12 +128,12 @@
 36. ~~`drive_event_driven_saves` abort path leaks the blocking reader until connection close (benign at shutdown; consider socket read-timeout for graceful join)~~ done — 0.5.0: EventConnection owns the socket and a shutdown handle; shutdown_signal_unblocks_the_parked_event_reader
 37. ~~Reconnect backoff: replace fixed 1s with capped exponential~~ done — next_reconnect_delay in src/save.rs (1s doubling to a 30s cap, reset by a healthy stream)
 38. ~~Test the polling-fallback branch (needs injectable interval, or accept a 60s test)~~ done — polling_fallback_saves_when_event_stream_refused_then_recovers (injectable interval)
-39. Injectable tick durations for the harness (suite time budget) **→ routed to ROADMAP Theme 4, the "Suite diet" idea**
+39. ~~Injectable tick durations for the harness (suite time budget)~~ **→ routed to ROADMAP Theme 4, the "Suite diet" idea**
 40. ~~Harness test: same-app spawn ORDER (strict sequence assertion now possible post-M5)~~ **NOT-DO — arrival-order assertions are banned in AGENTS.md Testing; same_app_spawns_are_strictly_sequential_while_apps_overlap proves serialization without order coupling.**
 41. ~~Harness test: `--save-once` writes and exits~~ done — save_once_captures_the_live_state_and_exits
 42. ~~Harness test: `--save-only` skips boot restore~~ done — save_only_skips_boot_restore_and_runs_the_save_loop
 43. ~~Harness test: window closed between restores → re-restore respawns exactly it on its workspace~~ done — window_closed_between_restores_respawns_exactly_it_on_its_workspace and re_restore_spawns_only_the_missing_windows
-44. Test: `--restore` exits without the save loop **→ routed to TODO_LIST Medium Impact, the "Save-loop test gaps" row (process exit codes for --restore and --health-check)**
+44. ~~Test: `--restore` exits without the save loop~~ **→ routed to TODO_LIST Medium Impact, the "Save-loop test gaps" row (process exit codes for --restore and --health-check)**
 45. ~~Docs: document the `NIRI_SOCKET` fake-socket test approach for contributors~~ done — AGENTS.md Testing section (IPC_ENV_LOCK, FakeNiri::env) and CONTRIBUTING.md ground rules 1 and 7
 46. ~~CI: `cargo clippy -- -D warnings` explicitly~~ done — CI runs cargo clippy --locked --all-features --all-targets in both jobs; the pedantic and nursery denies come from [lints.clippy] in Cargo.toml
 47. ~~CI: cargo build cache for speed~~ done — Swatinem/rust-cache in both jobs of checks.yml

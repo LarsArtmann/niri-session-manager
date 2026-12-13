@@ -70,54 +70,54 @@ Nothing is broken — but ranked honestly, worst first:
 **Correctness/coverage**
 ~~6. Integration test: vanish-prune through `run_boot_restore` end-to-end (current coverage is unit-level on the gate fn).~~ done — `vanishing_session_file_lets_boot_restore_run_again_within_one_boot` drives `run_boot_restore` end to end
 ~~7. Test asserting the health-check layout-coverage line (or structured output).~~ done — `session_file_summary_reports_count_layout_coverage_and_age`
-8. Policy + validation for multiple `is_focused` windows in one session file (today: last confirmed wins silently in the final pass). **→ routed to ROADMAP Open Questions Q7 (focus tie-break policy)**
-9. Property test for the boot-gate matrix (boot_id × marker × session-existence). **→ routed to TODO_LIST, the save-loop test gaps row**
+8. ~~Policy + validation for multiple `is_focused` windows in one session file (today: last confirmed wins silently in the final pass).~~ **→ routed to ROADMAP Open Questions Q7 (focus tie-break policy)**
+9. ~~Property test for the boot-gate matrix (boot_id × marker × session-existence).~~ **→ routed to TODO_LIST, the save-loop test gaps row**
 ~~10. Audit `--restore --dry-run` combined-flag semantics test (dry-run must win).~~ done — `dry_run_conflicts_with_one_shot_modes_but_not_with_persistent_modes`; dry-run branches in src/restore.rs
 11. ~~Verify import-with-corrupt-archive coverage is complete (`run_import` tests exist; confirm the failure branches).~~ done — import_refuses_invalid_session_data_and_keeps_live_file pins the failure branch (src/tests.rs:1506)
-12. Benchmark for the _save_ path: debounce latency under an event storm (no benchmark exists). **→ routed to ROADMAP Theme 4 (save-path benchmark)**
+12. ~~Benchmark for the _save_ path: debounce latency under an event storm (no benchmark exists).~~ **→ routed to ROADMAP Theme 4 (save-path benchmark)**
 13. ~~Soak-test playbook doc (`docs/soak-playbook.md`) so the High-Impact soak is executable, not aspirational.~~ done — superseded — scripts/soak-test.sh IS the executable playbook (shipped 2026-09-16)
 
 **CI/tooling**
 ~~14. CI guard reads the count from the test step instead of re-running.~~ done — CI runs the suite once and asserts the count from that run's output
 ~~15. Split CI jobs (build/test vs Nix chain) for faster feedback.~~ **Superseded — the jobs are split by toolchain instead: `build` (nightly) and `stable` in checks.yml.**
 ~~16. `scripts/test-count.sh` as the single source for `expected=`.~~ **Superseded — `scripts/expected-test-count.sh` (derived floor).**
-17. `--all-systems` flake check in CI (aarch64 currently omitted). **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
-18. Release workflow: tag push → GitHub Release with notes from CHANGELOG. **→ routed to ROADMAP Theme 4 (tag-triggered release workflow)**
+17. ~~`--all-systems` flake check in CI (aarch64 currently omitted).~~ **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
+18. ~~Release workflow: tag push → GitHub Release with notes from CHANGELOG.~~ **→ routed to ROADMAP Theme 4 (tag-triggered release workflow)**
 19. ~~Investigate upstream treefmt-nix `nixfmt-rfc-style` deprecation warning (accepted, revisit when nixpkgs moves).~~ done — closed 2026-12-12: the warning came from the nixfmt-rfc-style alias in shell.nix, not from treefmt-nix; shell.nix uses nixfmt and the warning is gone
 ~~20. vulnix/buildflow timeout triage (build-time stdenv advisories, killed at >2 min) — formalize the acceptance in `deny.toml`/buildflow config.~~ done — TODO_LIST Low Impact: re-triage row plus `vulnix-whitelist.toml` (triaged early on 2026-12-12; the waivers expire 2027-03-15); AGENTS Known Issues
 
 **Product/UX**
 21. ~~Restore-side application of captured v5 geometry (the big one; gated on soak).~~ done — routed to ROADMAP (geometry application idea, gated on soak-data review)
-22. `--health-check --json` for scripting/monitoring. **→ routed to ROADMAP Theme 3 (machine-readable `--health-check --json`)**
-23. Shell completions + man page (`clap_complete`). **→ routed to ROADMAP Theme 3 (shell completions and a man page)**
-24. NixOS module: expose session/data dir option (paths are fixed today). **→ routed to ROADMAP Theme 3 (module option for the session directory)**
-25. README troubleshooting section: marker semantics, "restore didn't run" diagnosis. **→ routed to ROADMAP Theme 3 (README troubleshooting section)**
-26. Retry/backoff state surfaced in health-check ("last restore attempt: …"). **→ routed to ROADMAP Theme 3 (retry and backoff state in the health check)**
-27. Backup retention policy beyond `--max-backup-count` (age-based?). **→ routed to ROADMAP Theme 3 (age-based backup retention)**
+22. ~~`--health-check --json` for scripting/monitoring.~~ **→ routed to ROADMAP Theme 3 (machine-readable `--health-check --json`)**
+23. ~~Shell completions + man page (`clap_complete`).~~ **→ routed to ROADMAP Theme 3 (shell completions and a man page)**
+24. ~~NixOS module: expose session/data dir option (paths are fixed today).~~ **→ routed to ROADMAP Theme 3 (module option for the session directory)**
+25. ~~README troubleshooting section: marker semantics, "restore didn't run" diagnosis.~~ **→ routed to ROADMAP Theme 3 (README troubleshooting section)**
+26. ~~Retry/backoff state surfaced in health-check ("last restore attempt: …").~~ **→ routed to ROADMAP Theme 3 (retry and backoff state in the health check)**
+27. ~~Backup retention policy beyond `--max-backup-count` (age-based?).~~ **→ routed to ROADMAP Theme 3 (age-based backup retention)**
 ~~28. Config template: comment the `terminal_state` keys.~~ done — every `terminal_state` key in the shipped template is commented (src/config.rs and the README copy)
-29. Session-file JSON Schema for editor tooling (`docs/example-session.json` exists; schema would be stricter). **→ routed to ROADMAP Theme 3 (JSON Schema for the session file)**
-30. Asciinema/GIF of `--dry-run` output for the README. **→ routed to ROADMAP Theme 3 (demo cast in the README)**
+29. ~~Session-file JSON Schema for editor tooling (`docs/example-session.json` exists; schema would be stricter).~~ **→ routed to ROADMAP Theme 3 (JSON Schema for the session file)**
+30. ~~Asciinema/GIF of `--dry-run` output for the README.~~ **→ routed to ROADMAP Theme 3 (demo cast in the README)**
 
 **Design/future (ROADMAP fuel)**
 31. ~~Watch niri-ipc for viewport/Wayland geometry APIs to enrich v5 capture.~~ done — routed to ROADMAP (watch niri upstream IPC)
 32. ~~Multi-monitor placement beyond output fallback (position/EDID) when IPC grows.~~ done — routed to ROADMAP (multi-monitor soak scenarios)
-33. Revisit poll-fallback default now that reactive saves exist (is interval polling still wanted by default?). **→ routed to ROADMAP Theme 2 (revisit the polling-fallback default)**
+33. ~~Revisit poll-fallback default now that reactive saves exist (is interval polling still wanted by default?).~~ **→ routed to ROADMAP Theme 2 (revisit the polling-fallback default)**
 34. ~~Terminal profile runtime verification harness (Q3): scripted launch of each profile against the fake server.~~ done — superseded — real-binary carrier coverage via CARRIER= soak phase C (kitty/foot/alacritty live 12/12+)
-35. `RestoreOutcome`/marker state machine doc (single page describing gate → restore → marker lifecycle). **→ routed to ROADMAP Theme 3 (restore lifecycle note for contributors)**
-36. Consider structured journald fields (tracing `span!` fields) for machine-readable daemon logs. **→ routed to ROADMAP Theme 3 (structured journald fields)**
-37. Evaluate session-file fsync frequency vs battery (atomic_write does full dir fsync per save). **→ routed to ROADMAP Theme 3 (fsync frequency versus battery evaluation)**
-38. Metrics counter for backup-fallback recoveries (how often does corruption actually happen). **→ routed to ROADMAP Theme 3 (counter for sessions recovered from a backup)**
+35. ~~`RestoreOutcome`/marker state machine doc (single page describing gate → restore → marker lifecycle).~~ **→ routed to ROADMAP Theme 3 (restore lifecycle note for contributors)**
+36. ~~Consider structured journald fields (tracing `span!` fields) for machine-readable daemon logs.~~ **→ routed to ROADMAP Theme 3 (structured journald fields)**
+37. ~~Evaluate session-file fsync frequency vs battery (atomic_write does full dir fsync per save).~~ **→ routed to ROADMAP Theme 3 (fsync frequency versus battery evaluation)**
+38. ~~Metrics counter for backup-fallback recoveries (how often does corruption actually happen).~~ **→ routed to ROADMAP Theme 3 (counter for sessions recovered from a backup)**
 39. ~~Formalize accepted jscpd clones list so new ones are distinguishable.~~ done — in-code rationale comments + AGENTS.md Known Issues mark the accepted clones
 ~~40. Cargo metadata polish (description/keywords) before any crates.io thought.~~ done — Cargo.toml declares a description and keywords; default.nix reads the description from there
 41. ~~Cross-compile smoke for aarch64 (flake omits it; catch breakage before users do).~~ done — routed to ROADMAP (--all-systems)
 42. ~~Explore `inotify`-style niri config reload hook integration (session file consumers).~~ done — routed to ROADMAP (config hot-reload idea)
-43. Add `--explain` mode printing the plan_spawns decision per window (debug aid). **→ routed to ROADMAP Theme 3 (`--explain` mode)**
-44. Consider windows-workspace-name validation warnings at save time (saved names that niri no longer has). **→ routed to ROADMAP Theme 3 (warn at save time about stale workspace names)**
+43. ~~Add `--explain` mode printing the plan_spawns decision per window (debug aid).~~ **→ routed to ROADMAP Theme 3 (`--explain` mode)**
+44. ~~Consider windows-workspace-name validation warnings at save time (saved names that niri no longer has).~~ **→ routed to ROADMAP Theme 3 (warn at save time about stale workspace names)**
 45. ~~Document `SpawnLimiter` numbers (5 global / per-app serialization) in README performance notes.~~ done — README Reliability documents rate-limited spawning (max 5 concurrent)
-46. Evaluate whether `max_walk_depth` default is right for deep terminal stacks (soak-informed). **→ routed to ROADMAP Theme 3 (revisit the `max_walk_depth` default)**
+46. ~~Evaluate whether `max_walk_depth` default is right for deep terminal stacks (soak-informed).~~ **→ routed to ROADMAP Theme 3 (revisit the `max_walk_depth` default)**
 ~~47. Add changelog compare-links footer (`[0.5.0]: .../compare/...`) for keep-a-changelog completeness.~~ done — compare links for every tagged version at the foot of CHANGELOG.md
-48. Decide versioning policy doc (0.x minor-vs-patch rules actually applied this release) — `CONTRIBUTING.md`. **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy: versioning text)**
-49. Clean up the daemon-vs-explicit commit seam (post-commit hook or daemon ignore-window after explicit commits). **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
+48. ~~Decide versioning policy doc (0.x minor-vs-patch rules actually applied this release) — `CONTRIBUTING.md`.~~ **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy: versioning text)**
+49. ~~Clean up the daemon-vs-explicit commit seam (post-commit hook or daemon ignore-window after explicit commits).~~ **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
 50. ~~Archive resolved status docs under `docs/status/archived/` per the docs-health convention once annotated.~~ done — the 2026-09-26 docs-health pass annotated and archived the fully resolved reports
 
 ## g) Questions I cannot figure out myself (3)

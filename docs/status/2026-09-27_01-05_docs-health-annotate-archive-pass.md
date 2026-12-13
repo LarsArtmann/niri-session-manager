@@ -109,7 +109,7 @@ Items 1–17 are **already filed in TODO_LIST this session** (evidence cited the
 **Do first (High):**
 
 ~~1. Bump the Node20-pinned GitHub Actions (`checkout@11d5960a`, `nix-installer@da36cb69`) past the deprecation — TODO_LIST High (S).~~ done — all five pinned actions are past Node20 (checkout v7.0.1, nix-installer v23 in checks.yml; node24 runtimes verified 2026-12-06)
-2. Run one real suspend/resume cycle to close the `sleep.target` leg — the last 0.6.x acceptance gap (user; see g1). **→ routed to TODO_LIST, the live-desktop proof row (real suspend cycle)**
+2. ~~Run one real suspend/resume cycle to close the `sleep.target` leg — the last 0.6.x acceptance gap (user; see g1).~~ **→ routed to TODO_LIST, the live-desktop proof row (real suspend cycle)**
 ~~3. CHANGELOG `[0.6.1]` footnote ("never tagged — shipped folded into v0.6.2"), or fold it into `[0.6.2]` at the next cut (user; see g2).~~ done — CHANGELOG.md foot: `[0.6.1]` was folded into 0.6.2 and has no tag
 
 **CI/tooling (Medium):**
@@ -120,11 +120,11 @@ Items 1–17 are **already filed in TODO_LIST this session** (evidence cited the
 7. ~~Workflow `concurrency:` group — TODO_LIST Low.~~ done — `concurrency: group: checks-` with `cancel-in-progress` in checks.yml
 8. ~~Actionlint as a CI step — TODO_LIST Low.~~ done — actionlint step in checks.yml; CHANGELOG [Unreleased]
 9. ~~Decide Magic Cache 400s fallback (retry/`actions/cache`/accept) — 18-16 f16, not yet filed.~~ **Superseded — the current `magic-nix-cache-action` plus `Swatinem/rust-cache`.**
-10. Assert cargo-deny fails closed on a planted advisory — 18-16 f19, not yet filed. **→ routed to ROADMAP Theme 4 (cargo-deny must fail closed)**
+10. ~~Assert cargo-deny fails closed on a planted advisory — 18-16 f19, not yet filed.~~ **→ routed to ROADMAP Theme 4 (cargo-deny must fail closed)**
 11. ~~`--all-features` is vacuous (no `[features]`): declare one or drop the flag from docs — 18-16 f32.~~ done — AGENTS.md notes that the crate defines no `[features]`, so `--all-features` is a no-op
-12. Nightly scheduled Checks run for flake/advisory drift (drift-guard covers niri-ipc only) — 18-16 f29. **→ routed to ROADMAP Theme 4 (scheduled weekly Checks run)**
+12. ~~Nightly scheduled Checks run for flake/advisory drift (drift-guard covers niri-ipc only) — 18-16 f29.~~ **→ routed to ROADMAP Theme 4 (scheduled weekly Checks run)**
 13. ~~One full-mode `nix develop -c buildflow` run for complete gate parity evidence — 18-16 b3/f13.~~ done — full-mode runs on 2026-12-12 reached every step (49/55; the docs-gates cadence error, cleared by the archive pass of the same day, was the only finding)
-14. Branch protection on fork `main` (owner decision) — 18-16 c9. **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
+14. ~~Branch protection on fork `main` (owner decision) — 18-16 c9.~~ **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
 15. ~~Confirm `.github/dependabot.yml` targets the real modules (exists; content unverified) — 18-16 f18 tail.~~ done — .github/dependabot.yml covers `github-actions` and `cargo`, weekly
 
 **Tests (Low, each bounded):**
@@ -137,8 +137,8 @@ Items 1–17 are **already filed in TODO_LIST this session** (evidence cited the
 **Docs/process (Low):**
 
 ~~20. Stamp `Still open` cells in 15-04/18-16 f-tables so check-rows passes and the tables are self-describing (b1).~~ done — every row of those tables is resolved in the 2026-12-12 docs-health pass
-21. Decide the active-report `(f)` brainstorm policy once (annotate-later vs documented-leave) and write it into the AGENTS docs map (b2). **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy)**
-22. AGENTS.md diet pass: 25 KB → target; drop `~` line-counts, compress the fork saga (b3; see g3). **→ routed to TODO_LIST, the AGENTS.md diet row**
+21. ~~Decide the active-report `(f)` brainstorm policy once (annotate-later vs documented-leave) and write it into the AGENTS docs map (b2).~~ **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy)**
+22. ~~AGENTS.md diet pass: 25 KB → target; drop `~` line-counts, compress the fork saga (b3; see g3).~~ **→ routed to TODO_LIST, the AGENTS.md diet row**
 ~~23. Wire `scripts/md-table-realign.py` into the docs flow: AGENTS commands line + consider a CI check-mode step so MD060 breaks die at the gate, not at the next docs pass.~~ done — the realigner is named in the AGENTS.md commands block and CONTRIBUTING.md rule 6
 ~~24. CONTRIBUTING.md: one paragraph on the docs-health toolchain (annotate scripts + realigner) so the next docs pass doesn't rediscover it.~~ done — CONTRIBUTING.md ground rule 8 describes the docs-gates battery and per-cell annotation
 ~~25. CHANGELOG compare-links footer — TODO_LIST.~~ done — compare links at the foot of CHANGELOG.md
@@ -150,10 +150,10 @@ Items 1–17 are **already filed in TODO_LIST this session** (evidence cited the
 ~~31. Pareto re-rank of the 17 TODO rows within tiers (b4).~~ **Superseded — TODO_LIST.md, rebuilt 2026-12-06.**
 ~~32. `scripts/test-count.sh` as the single source for CI `expected=` (reconsider — dropped twice as marginal; a CI grep is 5 lines) — 15-26 f16.~~ **Superseded — `scripts/expected-test-count.sh` (derived floor).**
 ~~33. Trim the TODO_LIST footer history paragraphs at the next docs pass (e-level).~~ **Superseded — TODO_LIST.md, rebuilt 2026-12-06 with a single history line.**
-34. File `check-rows.py` separator-row false positive upstream (crush-config) — with the observed evidence from this pass. **→ routed to TODO_LIST, the cross-repo tooling follow-ups row**
+34. ~~File `check-rows.py` separator-row false positive upstream (crush-config) — with the observed evidence from this pass.~~ **→ routed to TODO_LIST, the cross-repo tooling follow-ups row**
 ~~35. Confirm the drift-guard canary still parses when the next niri-ipc releases (standing watch on the `cargo search`/curl+jq path).~~ done — weekly drift-guard runs are green through 2026-12-07 (run 47746511557)
-36. Non-Linux CI leg decision (macOS build-only) — ROADMAP; confirm still wanted after the proc.rs fallback last changed. **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
-37. Re-check ROADMAP non-goals at the next major niri release (standing rule — restated so it isn't lost). **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
+36. ~~Non-Linux CI leg decision (macOS build-only) — ROADMAP; confirm still wanted after the proc.rs fallback last changed.~~ **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
+37. ~~Re-check ROADMAP non-goals at the next major niri release (standing rule — restated so it isn't lost).~~ **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
 ~~38. After any future pass that touches ≥10 table cells: run `md-table-realign.py` as part of the pass (candidate for the AGENTS session rules, codified after one more natural use).~~ done — AGENTS.md commands block and CONTRIBUTING.md rule 6: run the realigner after editing a table
 ~~39. Verify jscpd's clone count didn't move at the next code-touching pass (this pass was docs-only; nothing to re-count yet).~~ done — AGENTS.md no longer states a clone count; two in-code rationale comments mark the fixture clones
 ~~40. Next session: re-verify the toolchain baseline at start (standing AGENTS rule — restated because this session's gates were green twice and it still costs nothing).~~ done — AGENTS.md session rules: re-verify toolchain baselines at session start

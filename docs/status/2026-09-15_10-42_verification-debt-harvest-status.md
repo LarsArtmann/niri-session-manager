@@ -304,11 +304,11 @@ now empirical — 35–40% order-flip rate pre-change.)
 ~~2. **Soak test on real hardware** — the High-impact row; format decision needed first~~ done — `scripts/soak-test.sh` ran green end-to-end on 2026-09-16 (A 18/18, B 8/8, C 12/12)
 (see g2). TODO row exists.
 ~~3. **Push v0.5.0 + notify SystemNix** — blocked on you. TODO row exists.~~ done — tags v0.5.0, v0.6.0 and v0.6.2 are on origin (git ls-remote, 2026-12-12)
-4. **Terminal ground truth (Q3)** — blocked on you. TODO row exists. **→ routed to ROADMAP Open Questions Q3 (terminal ground truth)**
-5. **Authorize explicit per-task commits** (g) so future changesets are independently **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
+4. ~~**Terminal ground truth (Q3)** — blocked on you. TODO row exists.~~ **→ routed to ROADMAP Open Questions Q3 (terminal ground truth)**
+5. ~~**Authorize explicit per-task commits** (g) so future changesets are independently~~ **→ routed to ROADMAP Open Questions Q8 (commit and push policy)**
 reviewable; the daemon entangled 6 more commits this round.
 ~~6. **HARVEST this report's (f)** into TODO_LIST/ROADMAP once you authorize continued work.~~ done — harvested: the open rows live in TODO_LIST and ROADMAP Themes 1 to 4; done rows struck inline in this report
-7. **AGENTS: ban wall-clock assertions in concurrency tests** (this round's d2 lesson). **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy)**
+7. ~~**AGENTS: ban wall-clock assertions in concurrency tests** (this round's d2 lesson).~~ **→ routed to ROADMAP Open Questions Q9 (quality-tooling policy)**
 ~~8. **AGENTS/tests: rule for path-reading tests — check the Nix source filter in the same~~ done — recorded as the tracked-files rule in AGENTS.md (untracked sources break `nix build`, not cargo); source filter in default.nix
 change** (this round's d3 lesson).
 ~~9. **CI: assert the test count** so a refactor cannot silently drop tests + record the~~ done — CI asserts the count against `scripts/expected-test-count.sh`; AGENTS.md records the suite's duration (about 40 s)
@@ -321,41 +321,41 @@ exit-code smoke in CI. (TODO row exists.)
 ~~12. **Stale-marker pruning when the session file vanishes.** (TODO row exists.)~~ done — `should_restore_on_boot` prunes the marker; `vanishing_session_file_prunes_this_boots_marker`
 ~~13. Strengthen the example-session guard to byte-identical round-trip. (New this round.)~~ done — the guard now round-trips the example through the session model and asserts equality (`example_session_doc_deserializes`)
 ~~14. Release flow: decide 0.5.1 vs 0.6.0 for `[Unreleased]`, bump Cargo.toml. (TODO row exists.)~~ done — resolved as v0.6.0 (tag on origin); Cargo.toml is at 0.6.2
-15. `scripts/` stress helper: `loop-suite N` for the 5×-loop rule. (New this round.) **→ routed to ROADMAP Theme 4 (suite-repeat helper idea)**
-16. Suite diet: 0-delay harness default for the retry-recovery test (tradeoff noted). **→ routed to ROADMAP Theme 4 (suite diet idea)**
+15. ~~`scripts/` stress helper: `loop-suite N` for the 5×-loop rule. (New this round.)~~ **→ routed to ROADMAP Theme 4 (suite-repeat helper idea)**
+16. ~~Suite diet: 0-delay harness default for the retry-recovery test (tradeoff noted).~~ **→ routed to ROADMAP Theme 4 (suite diet idea)**
 ~~17. Re-annotate this report after the next work round (docs-health ANNOTATE, never rewrite).~~ done — annotated in the 2026-12-12 docs-health pass
 ~~18. Clean stale `/tmp` scratch files from both rounds.~~ done — the scratch directories no longer exist
-19. `nix flake check --all-systems` (aarch64). (ROADMAP.) **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
-20. macOS build-only CI job. (ROADMAP.) **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
-21. Apply captured geometry at restore — decide resize vs column-index navigation; gated **→ routed to TODO_LIST, the layout-geometry row**
+19. ~~`nix flake check --all-systems` (aarch64). (ROADMAP.)~~ **→ routed to ROADMAP Theme 4 (`nix flake check --all-systems` in CI)**
+20. ~~macOS build-only CI job. (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (cross-platform CI job)**
+21. ~~Apply captured geometry at restore — decide resize vs column-index navigation; gated~~ **→ routed to TODO_LIST, the layout-geometry row**
 on soak. (ROADMAP.)
-22. Watch niri upstream IPC for window-position application support. (ROADMAP.) **→ routed to ROADMAP Theme 1 (watch niri upstream for window-position IPC)**
-23. Multi-monitor soak scenarios (output rename/reorder). (ROADMAP.) **→ routed to ROADMAP Theme 1 (multi-monitor soak scenarios)**
-24. Event-flood safety valve in the save loop. (ROADMAP.) **→ routed to ROADMAP Theme 2 (event-flood safety valve)**
-25. Adaptive debounce beyond the fixed 2s. (ROADMAP, pre-existing.) **→ routed to ROADMAP Theme 2 (adaptive debounce)**
-26. `--migrate` explicit session-format upgrade command. (ROADMAP.) **→ routed to ROADMAP Theme 1 (`--migrate` command)**
-27. Config hot-reload via inotify. (ROADMAP.) **→ routed to ROADMAP Theme 1 (config hot-reload via file watching)**
-28. Per-app restore delay tuning. (ROADMAP.) **→ routed to ROADMAP Theme 1 (per-app restore delay tuning)**
-29. SSH suspend guard integration. (ROADMAP.) **→ routed to ROADMAP Theme 1 (SSH suspend guard integration)**
-30. journald log-volume review. (ROADMAP.) **→ routed to ROADMAP Theme 1 (journald log-volume review)**
-31. `--print-config` support/debug mode. (ROADMAP.) **→ routed to ROADMAP Theme 3 (`--print-config` mode)**
-32. Per-window outcome summary log at restore end. (ROADMAP.) **→ routed to ROADMAP Theme 3 (per-window outcome summary at restore end)**
-33. Export/import scope: decide/document restore-marker inclusion. (ROADMAP.) **→ routed to ROADMAP Theme 3 (export/import scope)**
-34. Backup compression / retention-policy review. (ROADMAP.) **→ routed to ROADMAP Theme 3 (backup compression or retention-policy review)**
-35. `--retry-base-delay` rename decision (coordinate with SystemNix). (ROADMAP.) **→ routed to ROADMAP Theme 3 (`--retry-base-delay` rename decision)**
-36. Config TOML structural fuzzing. (ROADMAP.) **→ routed to ROADMAP Theme 4 (config TOML structural fuzzing)**
-37. Broader harness window accessor. (ROADMAP.) **→ routed to ROADMAP Theme 4 (broader harness window accessor)**
-38. Doc-comment the remaining harness getters for consistency with `window_app_id`. **→ routed to ROADMAP Theme 4 (doc comments for the remaining harness getters)**
-39. Restore-knowledge of focus across a multi-monitor focus history. (ROADMAP, pre-existing.) **→ routed to ROADMAP Theme 2 (focus across a multi-monitor focus history)**
-40. Dry-run output for humans _and_ machine diffing. (ROADMAP, pre-existing.) **→ routed to ROADMAP Theme 3 (dry-run output for humans and machine diffing)**
-41. systemd `Type=notify` readiness. (ROADMAP, pre-existing.) **→ routed to ROADMAP Theme 3 (systemd notify readiness)**
-42. IPC health/status endpoint beyond `--health-check`. (ROADMAP, pre-existing.) **→ routed to ROADMAP Theme 3 (IPC health endpoint beyond `--health-check`)**
-43. Coverage reporting in CI. (ROADMAP, pre-existing.) **→ routed to ROADMAP Theme 4 (coverage reporting in CI)**
-44. Duplicate-window dedup on save (distinct from single-instance dedup). (ROADMAP, pre-existing.) **→ routed to ROADMAP Theme 1 (duplicate-window dedup on save)**
-45. Output matching by EDID/position (blocked: niri IPC exposes no output positions). (ROADMAP.) **→ routed to ROADMAP Theme 1 (output matching by EDID or position)**
+22. ~~Watch niri upstream IPC for window-position application support. (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (watch niri upstream for window-position IPC)**
+23. ~~Multi-monitor soak scenarios (output rename/reorder). (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (multi-monitor soak scenarios)**
+24. ~~Event-flood safety valve in the save loop. (ROADMAP.)~~ **→ routed to ROADMAP Theme 2 (event-flood safety valve)**
+25. ~~Adaptive debounce beyond the fixed 2s. (ROADMAP, pre-existing.)~~ **→ routed to ROADMAP Theme 2 (adaptive debounce)**
+26. ~~`--migrate` explicit session-format upgrade command. (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (`--migrate` command)**
+27. ~~Config hot-reload via inotify. (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (config hot-reload via file watching)**
+28. ~~Per-app restore delay tuning. (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (per-app restore delay tuning)**
+29. ~~SSH suspend guard integration. (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (SSH suspend guard integration)**
+30. ~~journald log-volume review. (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (journald log-volume review)**
+31. ~~`--print-config` support/debug mode. (ROADMAP.)~~ **→ routed to ROADMAP Theme 3 (`--print-config` mode)**
+32. ~~Per-window outcome summary log at restore end. (ROADMAP.)~~ **→ routed to ROADMAP Theme 3 (per-window outcome summary at restore end)**
+33. ~~Export/import scope: decide/document restore-marker inclusion. (ROADMAP.)~~ **→ routed to ROADMAP Theme 3 (export/import scope)**
+34. ~~Backup compression / retention-policy review. (ROADMAP.)~~ **→ routed to ROADMAP Theme 3 (backup compression or retention-policy review)**
+35. ~~`--retry-base-delay` rename decision (coordinate with SystemNix). (ROADMAP.)~~ **→ routed to ROADMAP Theme 3 (`--retry-base-delay` rename decision)**
+36. ~~Config TOML structural fuzzing. (ROADMAP.)~~ **→ routed to ROADMAP Theme 4 (config TOML structural fuzzing)**
+37. ~~Broader harness window accessor. (ROADMAP.)~~ **→ routed to ROADMAP Theme 4 (broader harness window accessor)**
+38. ~~Doc-comment the remaining harness getters for consistency with `window_app_id`.~~ **→ routed to ROADMAP Theme 4 (doc comments for the remaining harness getters)**
+39. ~~Restore-knowledge of focus across a multi-monitor focus history. (ROADMAP, pre-existing.)~~ **→ routed to ROADMAP Theme 2 (focus across a multi-monitor focus history)**
+40. ~~Dry-run output for humans _and_ machine diffing. (ROADMAP, pre-existing.)~~ **→ routed to ROADMAP Theme 3 (dry-run output for humans and machine diffing)**
+41. ~~systemd `Type=notify` readiness. (ROADMAP, pre-existing.)~~ **→ routed to ROADMAP Theme 3 (systemd notify readiness)**
+42. ~~IPC health/status endpoint beyond `--health-check`. (ROADMAP, pre-existing.)~~ **→ routed to ROADMAP Theme 3 (IPC health endpoint beyond `--health-check`)**
+43. ~~Coverage reporting in CI. (ROADMAP, pre-existing.)~~ **→ routed to ROADMAP Theme 4 (coverage reporting in CI)**
+44. ~~Duplicate-window dedup on save (distinct from single-instance dedup). (ROADMAP, pre-existing.)~~ **→ routed to ROADMAP Theme 1 (duplicate-window dedup on save)**
+45. ~~Output matching by EDID/position (blocked: niri IPC exposes no output positions). (ROADMAP.)~~ **→ routed to ROADMAP Theme 1 (output matching by EDID or position)**
 ~~46. Re-run the benchmark at the next behavioral change to the restore path (standing rule~~ done — standing rule in docs/benchmarks/restore-burst.md and the CONTRIBUTING release steps; re-runs recorded 2026-09-15 and 2026-09-16
 from restore-burst.md, not a new task).
-47. Re-check the niri non-goals on the next major niri release (standing ROADMAP rule). **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
+47. ~~Re-check the niri non-goals on the next major niri release (standing ROADMAP rule).~~ **→ routed to ROADMAP Non-goals (re-check on major niri releases)**
 ~~48. Watch treefmt-nix upstream for the nixfmt wrapper rename (warning disappears upstream;~~ done — in-repo side done (`nixfmt.enable` in flake.nix); the remaining warning was traced on 2026-12-12 to the nixfmt-rfc-style alias in shell.nix, not to treefmt-nix, and is gone
 no in-repo action).
 ~~49. Consider dropping AGENTS' `~` module line-counts if they ever mislead a session.~~ done — AGENTS.md no longer carries per-module line counts
