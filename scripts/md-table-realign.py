@@ -8,14 +8,18 @@ Usage: python3 scripts/md-table-realign.py FILE [FILE ...]
 Only lines that belong to a table (start with `|`) outside fenced code blocks
 are touched; everything else passes through unchanged. Idempotent.
 
-Separator cells are padded with dashes, the form dprint also produces, so a
-column that grew wider does not leave a `----    ` cell for the next formatter
-run to rewrite.
+The column widths and separator cells follow dprint's markdown plugin
+(0.22.1), so a realigned table is left alone by the next `dprint fmt` run: a
+column is as wide as its widest cell, the separator is rendered to that width
+(it never widens the column), and a `:---:` column keeps at least three
+columns so its separator stays `:-:`.
 """
 
 import sys
 import unicodedata
 from pathlib import Path
+
+CENTER_MINIMUM_WIDTH = 3
 
 
 def display_width(text: str) -> int:
@@ -51,18 +55,57 @@ def is_separator(cells: list[str]) -> bool:
     return all(set(c.strip()) <= set("-: ") and c.strip() for c in cells)
 
 
-def render(cells: list[str], widths: list[int], separator: bool = False) -> str:
-    padded = []
-    for cell, width in zip(cells, widths):
+def column_alignments(separator: list[str]) -> list[tuple[str, bool]]:
+    """(alignment, leading colon) per column, read from the separator row.
+
+    dprint pads a column without colons like a `:---` column (to the right);
+    the colon only survives in the separator it was written in. A cell
+    without a dash is not an alignment at all: dprint writes it back as is.
+    """
+    columns = []
+    for cell in separator:
         text = cell.strip()
-        fill = "-" if separator else " "
-        gap = fill * (width - display_width(text))
-        if separator and text.endswith(":"):
-            text = text[:-1] + gap + ":"
+        leading, trailing = text.startswith(":"), text.endswith(":")
+        if "-" not in text:
+            columns.append(("verbatim", False))
+        elif leading and trailing:
+            columns.append(("center", False))
+        elif trailing:
+            columns.append(("right", False))
         else:
-            text += gap
-        padded.append(f" {text} ")
-    return "|" + "|".join(padded) + "|"
+            columns.append(("left", leading))
+    return columns
+
+
+def pad(text: str, width: int, alignment: str) -> str:
+    gap = width - display_width(text)
+    if alignment == "right":
+        return " " * gap + text
+    if alignment == "center":
+        leading = gap // 2
+        return " " * leading + text + " " * (gap - leading)
+    return text + " " * gap
+
+
+def separator_cell(text: str, width: int, alignment: str, leading_colon: bool) -> str:
+    if alignment == "verbatim":
+        return text
+    if alignment == "center":
+        return ":" + "-" * (width - 2) + ":"
+    if alignment == "right":
+        return "-" * (width - 1) + ":"
+    dashes = "-" * (width - 1 if leading_colon else width)
+    return (":" if leading_colon else "") + dashes
+
+
+def column_widths(block: list[list[str]], alignments: list[tuple[str, bool]]) -> list[int]:
+    """Widest cell per column over the non-separator rows only."""
+    rows = [cells for cells in block if not is_separator(cells)]
+    widths = []
+    for index, (alignment, _) in enumerate(alignments):
+        widest = max(display_width(cells[index].strip()) for cells in rows)
+        widths.append(max(widest, CENTER_MINIMUM_WIDTH) if alignment == "center" else widest)
+    return widths
 
 
 def realign(text: str) -> str:
@@ -89,14 +132,26 @@ def realign(text: str) -> str:
                 break
             block.append(cells)
             i += 1
-        if len(block) < 2 or not any(is_separator(c) for c in block):
+        separator = next((c for c in block if is_separator(c)), None)
+        if len(block) < 2 or separator is None:
             out.extend(lines[start:i])
             continue
         ncols = max(len(c) for c in block)
         block = [c + [""] * (ncols - len(c)) for c in block]
-        widths = [max(display_width(c[j].strip()) for c in block) for j in range(ncols)]
+        alignments = column_alignments(separator + [""] * (ncols - len(separator)))
+        widths = column_widths(block, alignments)
         for cells in block:
-            out.append(render(cells, widths, is_separator(cells)))
+            if is_separator(cells):
+                rendered = [
+                    separator_cell(cell, width, alignment, leading_colon)
+                    for cell, width, (alignment, leading_colon) in zip(cells, widths, alignments)
+                ]
+            else:
+                rendered = [
+                    pad(cell.strip(), width, alignment)
+                    for cell, width, (alignment, _) in zip(cells, widths, alignments)
+                ]
+            out.append("|" + "|".join(" " + cell + " " for cell in rendered) + "|")
     return "\n".join(out)
 
 
