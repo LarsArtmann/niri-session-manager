@@ -1,9 +1,9 @@
+# Status: Pareto Plan COMPLETE — Full Session Report (execution + final docs)
+
 > **Live remainder:** archived 2026-12-13 by the cadence ritual. All open rows were verified
 > harvested/routed at archive time (freshness --audit-all + routing +
 > annotate green over the corpus); owning sections live in the living
 > docs (TODO_LIST.md, ROADMAP.md).
-
-# Status: Pareto Plan COMPLETE — Full Session Report (execution + final docs)
 
 **Date:** 2026-09-04 11:13 CEST
 **Scope:** this session's run: gate recovery, M21/M22/M23/M24/M25/M26/M27/M29/M30, M10/M15, entire final living-docs phase, and a brutal self-review of how it was done.

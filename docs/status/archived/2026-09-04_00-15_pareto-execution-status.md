@@ -1,9 +1,9 @@
+# Status Report — Pareto Execution (Phases 0–8, partial)
+
 > **Live remainder:** archived 2026-12-13 by the cadence ritual. All open rows were verified
 > harvested/routed at archive time (freshness --audit-all + routing +
 > annotate green over the corpus); owning sections live in the living
 > docs (TODO_LIST.md, ROADMAP.md).
-
-# Status Report — Pareto Execution (Phases 0–8, partial)
 
 **Date:** 2026-09-04 00:15 CEST
 **Scope:** Execution of `docs/planning/2026-09-03_15-47_pareto-execution-plan.md` (all 54 todos).

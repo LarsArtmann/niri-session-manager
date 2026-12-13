@@ -1,9 +1,9 @@
+# Status Report — Docs-Health Annotate/Archive Pass + Production-Verified-Fresh Discovery
+
 > **Live remainder:** archived 2026-12-13 by the cadence ritual. All open rows were verified
 > harvested/routed at archive time (freshness --audit-all + routing +
 > annotate green over the corpus); owning sections live in the living
 > docs (TODO_LIST.md, ROADMAP.md).
-
-# Status Report — Docs-Health Annotate/Archive Pass + Production-Verified-Fresh Discovery
 
 **Date:** 2026-09-27 01:05 CEST
 **Scope:** one session — the docs-health AUDIT the user ordered ("View ALL `**/2026-0*` files; execute the docs-health skill; make the six living docs superb; archive fully done and updated reports"). No service code was touched. Zero Rust behavior changes; one manifest comment reworded; one new docs-tooling script added.

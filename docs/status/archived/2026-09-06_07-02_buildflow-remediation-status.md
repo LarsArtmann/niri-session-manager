@@ -1,9 +1,9 @@
+# BuildFlow Findings Remediation — Status Report
+
 > **Live remainder:** archived 2026-12-13 by the cadence ritual. All open rows were verified
 > harvested/routed at archive time (freshness --audit-all + routing +
 > annotate green over the corpus); owning sections live in the living
 > docs (TODO_LIST.md, ROADMAP.md).
-
-# BuildFlow Findings Remediation — Status Report
 
 - **Date:** 2026-09-06 07:02 CEST
 - **Scope of this report:** this session only — the BuildFlow failure report (`BuildFlow failed 32/37`, exit 1) handed to the agent at session start, and everything the agent did to run it down. Point-in-time snapshot; will go stale.
