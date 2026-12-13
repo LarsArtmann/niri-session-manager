@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-27 01:11 CEST
 **Scope:** ALL known open TODOs — 17 `TODO_LIST.md` rows + 18 new items surfaced by the 2026-09-27 docs-health pass (status report §f/§g, not yet routed) + 3 user-gated ROADMAP items = **38 todos**, each mapped into exactly one medium task (30–100 min) and one or more micro tasks (≤12 min).
-**Source of truth:** `TODO_LIST.md` (living), `ROADMAP.md` (Q3/Q5), `docs/status/2026-09-27_01-05_docs-health-annotate-archive-pass.md` (§f/§g).
+**Source of truth:** `TODO_LIST.md` (living), `ROADMAP.md` (Q3/Q5), `docs/status/archived/2026-09-27_01-05_docs-health-annotate-archive-pass.md` (§f/§g).
 **Definition of "result":** the verification apparatus cannot silently die (CI continuity + enforcement), the repo's two hard constraints (stable Rust, linted tests) are CI-enforced, and every remaining gap is either a bounded test, a one-line doc fix, or a precisely-asked user decision.
 
 > ⚠️ anti-Verschlimmbesser rules honored: this plan **only adds** `docs/planning/` content — no living doc is rewritten. New items (the 18 plan-only ones) stay plan-only until you approve routing them into `TODO_LIST.md`; the plan never edits a status report or a released CHANGELOG section. User-gated items (suspend cycle, Q3/Q5, branch protection) block nothing else.
@@ -158,7 +158,7 @@ flowchart TD
 
 ## Harvest note
 
-The 18 plan-only items (P1–P18) came from `docs/status/2026-09-27_01-05_docs-health-annotate-archive-pass.md` §f/§g. They stay **plan-only** until you approve routing them into `TODO_LIST.md` (docs-health HARVEST); the 17 TODO_LIST rows are already living. After executing any task, its TODO row moves to CHANGELOG (never stays in TODO_LIST), and this plan gets ANNOTATED — never rewritten.
+The 18 plan-only items (P1–P18) came from `docs/status/archived/2026-09-27_01-05_docs-health-annotate-archive-pass.md` §f/§g. They stay **plan-only** until you approve routing them into `TODO_LIST.md` (docs-health HARVEST); the 17 TODO_LIST rows are already living. After executing any task, its TODO row moves to CHANGELOG (never stays in TODO_LIST), and this plan gets ANNOTATED — never rewritten.
 
 ## Verification per phase
 
