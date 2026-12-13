@@ -1,0 +1,3 @@
+# "wont" is the docs-gates verdict keyword (Won't-implement); status reports quote it literally.
+[codespell]
+ignore-words-list = wont

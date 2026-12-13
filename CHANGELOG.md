@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **The devshell carries the tools BuildFlow runs for this repo**: lychee, vulnix, cargo-machete and the Python linters (bandit, mypy, pyupgrade, ruff, vulture). BuildFlow now runs the flake-locked versions instead of falling back to unpinned `nix run nixpkgs#…` copies with a `binary X not in project devShell` warning on each.
 - **`shell.nix` uses `nixfmt` instead of the deprecated `nixfmt-rfc-style` alias** (same formatter), which removes the `evaluation warning: nixfmt-rfc-style is now the same as pkgs.nixfmt` that every `nix develop` printed.
 - **CI checks Nix formatting with the devshell's `nixfmt`** (pinned by `flake.lock`) over the tracked `.nix` files. It ran `nix run nixpkgs#nixfmt-rfc-style -- --check ./`: a deprecated alias, a directory argument nixfmt 1.5 deprecates, and a tool version that followed the runner's nixpkgs instead of the lock.
-- **`scripts/md-table-realign.py` pads separator cells with dashes**, the form dprint also produces. It padded them with spaces, so a column that grew wider left a `----    ` cell that the next BuildFlow format pass rewrote.
+- **`scripts/md-table-realign.py` pads separator cells with dashes**, the form dprint also produces. It padded them with spaces, so a column that grew wider left a separator cell made of dashes and trailing spaces that the next BuildFlow format pass rewrote.
 - **Eleven status reports archived** under `docs/status/archived/` with a live-remainder banner (the docs-gates cadence gate was red: oldest report 99 days). Every routed item in their next-steps sections is struck, so a report counts as closed under the archive rule whether its items are list items or table rows.
 
 ### Fixed
