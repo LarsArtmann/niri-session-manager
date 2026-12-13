@@ -15,10 +15,12 @@ column is as wide as its widest cell, the separator is rendered to that width
 columns so its separator stays `:-:`.
 """
 
+import re
 import sys
 import unicodedata
 from pathlib import Path
 
+BACKTICK_RUN = re.compile(r"`+")
 CENTER_MINIMUM_WIDTH = 3
 
 
@@ -31,23 +33,43 @@ def display_width(text: str) -> int:
     return width
 
 
+def code_span_end(inner: str, opening: int) -> int:
+    """Offset past the code span that opens at `opening`.
+
+    A span opens with a backtick run and closes with the next run of the
+    same length; a pipe inside it is text. A span never crosses a cell
+    border: when the closing run sits behind the next pipe, the opening run
+    is plain text and that pipe still splits the row (dprint agrees).
+    """
+    run = len(BACKTICK_RUN.match(inner, opening).group())
+    following = BACKTICK_RUN.search(inner, opening + run)
+    if (
+        following is not None
+        and len(following.group()) == run
+        and "|" not in inner[opening + run : following.start()]
+    ):
+        return following.end() - opening
+    return run
+
+
 def split_row(line: str) -> list[str] | None:
     stripped = line.strip()
     if not (stripped.startswith("|") and stripped.endswith("|")):
         return None
     inner = stripped[1:-1]
     cells: list[str] = []
-    current: list[str] = []
-    in_code = False
-    for char in inner:
-        if char == "`":
-            in_code = not in_code
-        if char == "|" and not in_code:
-            cells.append("".join(current))
-            current = []
+    start = 0
+    index = 0
+    while index < len(inner):
+        if inner[index] == "`":
+            index += code_span_end(inner, index)
+        elif inner[index] == "|":
+            cells.append(inner[start:index])
+            start = index + 1
+            index += 1
         else:
-            current.append(char)
-    cells.append("".join(current))
+            index += 1
+    cells.append(inner[start:])
     return cells
 
 
