@@ -104,6 +104,7 @@ Raw ideas:
 - NixOS module VM test (`nixosTests`) for the generated units
 - Scheduled weekly Checks run (flake and advisory drift; the drift-guard covers niri-ipc only)
 - lychee link checking in CI (`.lycheeignore` and `lychee.toml` exist; CI does not run lychee)
+- Devshell-pinned CI tools: the deadnix, statix, cargo-deny, markdownlint and actionlint steps still run `nix run nixpkgs#…` (the runner's moving nixpkgs, not `flake.lock`), and the `nix develop` step enters nothing that later steps could use; only the nixfmt step runs from the devshell (since 2026-12-13)
 - docs-gates battery in CI (freshness, annotate, routing, cadence run locally through BuildFlow only)
 - Config TOML structural fuzzing beyond arbitrary-input no-panic
 - Broader harness window accessor if more tests need identity lookups
