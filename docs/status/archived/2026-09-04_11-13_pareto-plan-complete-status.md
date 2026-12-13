@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-13 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status: Pareto Plan COMPLETE — Full Session Report (execution + final docs)
 
 **Date:** 2026-09-04 11:13 CEST

@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-12-13 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # 2026-09-16 15:04 — Repo-tail execution, self-review, and the deploy gate
 
 Session report for the follow-up session that started from the pasted
